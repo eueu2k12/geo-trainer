@@ -300,3 +300,13 @@ Die Englisch-App ist **eine einzige HTML-Datei** (`index.html`, rund 150 KB), in
 - Version in `content.js` (`app.version`) und `sw.js` (`V`) zusammen hochzählen.
 - Vor größeren Änderungen eine Kopie des Ordners aufbewahren.
 - Lernstand ist unabhängig vom Code (nur auf dem Gerät).
+
+---
+
+## Nachtrag Version 0.2612 (Sachsen-Karte)
+
+- `maps-sn.js` enthält die Sachsen-Karte (`MAPS.sn`): Bild, antippbare Flächen (`r`), immer sichtbare Zeichen (`x`: Umriss, Punkte, Maßstab) und Beschriftung (`lb`, nur in der Lernkarte). Kartengrundlage: d-maps.com (Quellenangabe am Kartenrand bleibt erhalten).
+- Kartenobjekte haben ein Thema `s` (Städte, Flüsse und Berge, Nachbarn). Es steuert die Häkchen auf der Seite „Sachsen“. `l:1` = Linie (Fluss), `h:1` = große Antippfläche.
+- Neue Ansicht „Karte lernen“ (`#lk-sn`): Namen ein/aus, Antippen zeigt den Namen. `zm:1` aktiviert den Zoom (＋/−).
+- Jede Bereichsseite hat jetzt einen Test-Button (10 gemischte Fragen, auch Kartenfragen).
+- Bei jedem Update in `sw.js` den Cache-Namen erhöhen (jetzt `geografie-v2`).

@@ -39,7 +39,7 @@ const tkey = t => t.u + "|" + t.q;                          // eindeutiger Schl�
 const allT = () => C.terms.concat(S.mine);                  // Begriffe aus content.js + eigene
 const inSel = x => S.sel.includes(x.u) && (!x.s || !S.th[x.u] || S.th[x.u].includes(x.s));   // Bereich + Themen-Häkchen
 const T = () => allT().filter(inSel), QZ = () => C.quiz.filter(inSel), FL = () => C.fill.filter(inSel);
-function themesOf(u) { const t = new Set(); allT().concat(C.quiz, C.fill).forEach(x => { if (x.u == u && x.s) t.add(x.s); }); Object.values(window.MAPS || {}).forEach(m => { if (m.u == u && m.s) t.add(m.s); }); return [...t]; }
+function themesOf(u) { const t = new Set(); allT().concat(C.quiz, C.fill).forEach(x => { if (x.u == u && x.s) t.add(x.s); }); Object.values(window.MAPS || {}).forEach(m => { if (m.u == u) { if (m.s) t.add(m.s); Object.values(m.r).forEach(r => { if (r.s) t.add(r.s); }); } }); return [...t]; }
 const ws = k => S.bad[k] || (S.bad[k] = { box: 0, ok: 0, bad: 0 });   // Lernstand je Begriff (Leitner-Fach)
 
 /* Antworten prüfen: Groß/Klein, Umlaute (ä=ae), ß=ss, Satzzeichen und Artikel egal. Alternativen mit | */
@@ -82,7 +82,7 @@ function quiz() {
   if (!Q) return home();
   const q = Q.qs[Q.i];
   if (!q) return `<h1>Fertig! 🎉</h1><div class="card"><div class="big">${Q.ok} von ${Q.qs.length} richtig</div><p>${Q.ok == Q.qs.length ? "Perfekt!" : Q.ok >= Q.qs.length * .7 ? "Sehr gut gemacht!" : "Übung hilft – versuch es gleich noch einmal."}</p><a class="btn p" href="#home">Zur Startseite</a></div>`;
-  let h = `<h1>${esc(Q.t)}</h1><p class="mu">Frage ${Q.i + 1} von ${Q.qs.length}</p><div class="card">${q.vis || ""}<div class="big">${esc(q.q)}</div>${q.map ? mapSvg(q.map, { tap: Q.sel == null, ok: Q.sel != null ? q.tg : null, bad: Q.sel == "✗" ? Q.tap : null }) : ""}`;
+  let h = `<h1>${esc(Q.t)}</h1><p class="mu">Frage ${Q.i + 1} von ${Q.qs.length}</p><div class="card">${q.vis || ""}<div class="big">${esc(q.q)}</div>${q.map ? zoomBar(q.map) + mapSvg(q.map, { tap: Q.sel == null && q.tg != null, hi: q.hi, ok: Q.sel != null ? q.tg : null, bad: Q.sel == "✗" ? Q.tap : null }) : ""}`;
   q.opts.forEach((o, i) => {
     const c = Q.sel == null ? "" : o == q.a ? "ok" : o == Q.sel ? "bad" : "";
     h += `<button class="opt ${c}" onclick="ans(${i})">${esc(o)}</button>`;
@@ -104,17 +104,45 @@ function tans() {
 }
 function nxt() { Q.i++; Q.sel = null; Q.tap = null; render(); }
 /* Karten: Region antippen oder markierte Region benennen (Karten stehen in maps.js) */
-function mapSvg(m, o) { o = o || {}; const M = MAPS[m];
-  return `<svg viewBox="${M.vb}" class="map${M.img ? " im" : ""}">` + (M.img ? `<image href="${M.img}" width="${M.w}" height="${M.h}"/>` : "") + Object.entries(M.r).map(([id, r]) => r.c ? `<path d="${r.d}" class="rg ctx"/>` : (r.h && o.tap ? `<path d="${r.d}" class="hit" onclick="tapMap('${id}')"/>` : "") + `<path d="${r.d}" class="rg${o.hi == id ? " hi" : ""}${o.ok == id ? " ok" : ""}${o.bad == id ? " bad" : ""}"${o.tap ? ` onclick="tapMap('${id}')"` : ""}/>`).join("") + (M.x || "") + `</svg>`; }
+function mapSvg(m, o) { o = o || {}; const M = MAPS[m], fn = o.fn || "tapMap";
+  const cls = (id, r) => "rg" + (r.l ? " ln" : "") + (o.hi == id ? " hi" : "") + (o.ok == id ? " ok" : "") + (o.bad == id ? " bad" : "");
+  const svg = `<svg viewBox="${M.vb}" class="map${M.img ? " im" : ""}">` + (M.img ? `<image href="${M.img}" width="${M.w}" height="${M.h}"/>` : "") +
+    Object.entries(M.r).map(([id, r]) => r.c ? `<path d="${r.d}" class="rg ctx"/>` :
+      (r.h && o.tap ? `<path d="${r.d}" class="hit" onclick="${fn}('${id}')"/>` : "") +
+      `<path d="${r.d}" class="${cls(id, r)}"${o.tap ? ` onclick="${fn}('${id}')"` : ""}/>`).join("") +
+    (M.x || "") + (o.lb && M.lb ? M.lb : "") + `</svg>`;
+  return M.zm ? `<div class="zw"><div style="width:${zoomV() * 100}%">${svg}</div></div>` : svg; }
+/* Zoom für große Karten (Schrift und Ziele werden auf dem Handy sonst zu klein) */
+const zoomV = () => V.zoom || (innerWidth < 640 ? 2 : 1);
+function zoomBar(m) { const z = zoomV(); return MAPS[m].zm ? `<div class="zb"><button onclick="zoomTo(${Math.max(1, z - 1)})" aria-label="Verkleinern">−</button><span>Zoom ${z}×</span><button onclick="zoomTo(${Math.min(4, z + 1)})" aria-label="Vergrößern">＋</button></div>` : ""; }
+function zoomTo(z) {
+  const w = document.querySelector(".zw"), r = w ? [(w.scrollLeft + w.clientWidth / 2) / w.scrollWidth, (w.scrollTop + w.clientHeight / 2) / w.scrollHeight] : null;
+  V.zoom = z; render();
+  const n = document.querySelector(".zw"); if (n && r) { n.scrollLeft = r[0] * n.scrollWidth - n.clientWidth / 2; n.scrollTop = r[1] * n.scrollHeight - n.clientHeight / 2; }
+}
 function tapMap(id) { const q = Q.qs[Q.i]; if (Q.sel != null) return; Q.tap = id; const g = id == q.tg; Q.sel = g ? q.a : "✗"; if (g) Q.ok++; rec(q.k, g); errRec(q, g); render(); }
 const maps = () => Object.keys(window.MAPS || {}).filter(m => inSel(MAPS[m]));
-function mapGo(m, kind) {
-  const M = MAPS[m], ids = Object.keys(M.r).filter(k => !M.r[k].c);
-  start(sh(ids).slice(0, 10).map(id => { const n = M.r[id].n, k = [M.u, "t:Karte"];
-    if (kind == "tap") return { q: "Tippe auf der Karte: " + n, a: n, opts: [], map: m, tg: id, e: "Gesucht war: " + n, k };
-    const wr = sh(ids.filter(x => x != id)).slice(0, 3).map(x => M.r[x].n);
-    return { q: "Wie heißt das markierte Gebiet?", a: n, opts: sh([n].concat(wr)), vis: mapSvg(m, { hi: id }), e: "", k }; }), M.title);
+function mapQs(m, kind, n) {
+  const M = MAPS[m], th = S.th[M.u];
+  const ids = Object.keys(M.r).filter(k => !M.r[k].c && (!M.r[k].s || !th || th.includes(M.r[k].s)));
+  return sh(ids).slice(0, n).map(id => { const nm = M.r[id].n, k = [M.u, "t:Karte"];
+    if (kind == "tap") return { q: "Tippe auf der Karte: " + nm, a: nm, opts: [], map: m, tg: id, e: "Gesucht war: " + nm, k };
+    const same = ids.filter(x => x != id && M.r[x].s == M.r[id].s), rest = ids.filter(x => x != id && !same.includes(x));
+    const wr = sh(same).concat(sh(rest)).slice(0, 3).map(x => M.r[x].n);
+    return { q: M.ask || "Wie heißt das markierte Gebiet?", a: nm, opts: sh([nm].concat(wr)), map: m, hi: id, e: "", k }; });
 }
+function mapGo(m, kind) { start(mapQs(m, kind, 10), MAPS[m].title); }
+
+/* Lernkarte: Karte mit Namen, Antippen zeigt den Namen */
+function lernkarte(m) {
+  const M = MAPS[m]; if (!M || !M.lb) return home();
+  V.lkm = m; const id = V.lk && V.lk.m == m ? V.lk.id : null, on = V.lb !== false;
+  return `<h1>${esc(M.title)}</h1><p class="mu">Lernkarte: Tippe auf einen Ort, Fluss oder Berg. Mit „Namen ausblenden“ kannst du dich selbst abfragen.</p>
+  <div class="card">${zoomBar(m)}${mapSvg(m, { tap: true, fn: "lkTap", hi: id, lb: on })}<div class="big" style="min-height:44px">${id ? esc(M.r[id].n) : "&nbsp;"}</div>
+  <button class="p" onclick="V.lb=!on_();render()">${on ? "Namen ausblenden" : "Namen anzeigen"}</button><a class="btn" href="#b-${M.u}">Zurück</a></div>`;
+}
+const on_ = () => V.lb !== false;
+function lkTap(id) { V.lk = { m: V.lkm, id }; render(); }
 
 /* Meine Fehler: falsch beantwortete Fragen merken, nach 2 richtigen Wiederholungen entfernen */
 function errRec(q, g) {
@@ -122,7 +150,7 @@ function errRec(q, g) {
   const key = (q.q || "") + "|" + q.a; const it = S.err.find(x => x.key == key);
   if (it) { if (g) { it.ok = (it.ok || 0) + 1; if (it.ok >= 2) S.err = S.err.filter(x => x !== it); } else it.ok = 0; }
   else if (!g && !Q.er) {
-    S.err.push({ key, q: q.q, a: q.a, o: q.opts, e: q.e, k: q.k, ty: q.ty, acc: q.acc, vis: q.vis, sp: q.sp, spA: q.spA, map: q.map, tg: q.tg, ok: 0 });
+    S.err.push({ key, q: q.q, a: q.a, o: q.opts, e: q.e, k: q.k, ty: q.ty, acc: q.acc, vis: q.vis, sp: q.sp, spA: q.spA, map: q.map, tg: q.tg, hi: q.hi, ok: 0 });
     if (S.err.length > 150) S.err.shift();
   }
   save();
@@ -133,10 +161,18 @@ function errGo(n) { start(sh(S.err || []).slice(0, n).map(it => ({ ...it, opts: 
 const NAV = [["home", "Start"]].concat(C.units.map(u => ["b-" + u.id, u.name]), [["test", "Test"], ["fortschritt", "Fortschritt"], ["fehler", "Fehler"], ["einstellungen", "Einstellungen"]]);
 function render() {
   const v = location.hash.slice(1) || "home";
-  $("#nav").innerHTML = NAV.map(n => `<a href="#${n[0]}" class="${n[0] == v ? "on" : ""}">${n[1]}</a>`).join("");
-  const f = v.indexOf("b-") == 0 ? () => bereich(v.slice(2)) : ({ home, begriffe, quizwahl, luecken, test, fortschritt, fehler, einstellungen, quiz }[v] || home);
+  const vn = v.indexOf("lk-") == 0 && window.MAPS[v.slice(3)] ? "b-" + MAPS[v.slice(3)].u : v;
+  $("#nav").innerHTML = NAV.map(n => `<a href="#${n[0]}" class="${n[0] == vn ? "on" : ""}">${n[1]}</a>`).join("");
+  const f = v.indexOf("b-") == 0 ? () => bereich(v.slice(2)) : v.indexOf("lk-") == 0 ? () => lernkarte(v.slice(3)) : ({ home, begriffe, quizwahl, luecken, test, fortschritt, fehler, einstellungen, quiz }[v] || home);
   $("#app").innerHTML = f();
   const a = $("#ans") || $("#qa"); if (a && (a.id == "qa" || !V.res)) a.focus();
+  if (v == "quiz") centerMap();
+}
+/* Große Karten: markierte bzw. richtige Stelle in die Mitte des Ausschnitts holen */
+function centerMap() {
+  const w = document.querySelector(".zw"), e = w && w.querySelector(".rg.hi, .rg.ok"); if (!e) return;
+  const sv = w.querySelector("svg"), vb = sv.viewBox.baseVal, sc = sv.clientWidth / vb.width, bb = e.getBBox();
+  w.scrollLeft = (bb.x + bb.width / 2 - vb.x) * sc - w.clientWidth / 2; w.scrollTop = (bb.y + bb.height / 2 - vb.y) * sc - w.clientHeight / 2;
 }
 window.addEventListener("hashchange", render);
 
@@ -150,8 +186,8 @@ function bereich(u) {
   S.sel = [u]; V.w = null; const th = themesOf(u), a = S.th[u] || th;
   return `<h1>${esc(UNAME[u])}</h1><p class="mu">${T().length} Begriffe · ${QZ().length} Quizfragen · ${FL().length} Lückentexte</p>` +
     (th.length ? `<div class="card"><b>Was möchtest du üben?</b>${th.map(t => chk(a.includes(t), `toggleTh('${u}','${t}')`, t)).join("")}</div>` : "") +
-    `<button class="p" onclick="location.hash='#begriffe'">📚 Begriffe</button><button class="p" onclick="location.hash='#quizwahl'">✅ Quiz</button><button class="p" onclick="location.hash='#luecken'">📝 Lückentexte</button>` + (u == "de" ? `<button class="p" onclick="bundGo()">🏙️ Bundesländer und Hauptstädte</button>` : "") +
-    maps().map(m => `<div class="card"><b>🗺️ ${esc(MAPS[m].title)}</b><br><button class="p" onclick="mapGo('${m}','tap')">Auf der Karte antippen</button><button class="p" onclick="mapGo('${m}','ask')">Markiertes benennen</button></div>`).join("");
+    `<button class="p" onclick="location.hash='#begriffe'">📚 Begriffe</button><button class="p" onclick="location.hash='#quizwahl'">✅ Quiz</button><button class="p" onclick="location.hash='#luecken'">📝 Lückentexte</button><button class="p" onclick="startTest(10)">🏆 Test</button>` + (u == "de" ? `<button class="p" onclick="bundGo()">🏙️ Bundesländer und Hauptstädte</button>` : "") +
+    maps().map(m => `<div class="card"><b>🗺️ ${esc(MAPS[m].title)}</b><br>${MAPS[m].lb ? `<button class="p" onclick="location.hash='#lk-${m}'">🗺️ Karte lernen</button>` : ""}<button class="p" onclick="mapGo('${m}','tap')">Auf der Karte antippen</button><button class="p" onclick="mapGo('${m}','ask')">Markiertes benennen</button></div>`).join("");
 }
 const dk = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 function tm(w) {
@@ -215,8 +251,9 @@ function test() {
   return `<h1>Test</h1>${unitBox()}<p class="mu">Gemischte Fragen aus der gewählten Auswahl.</p><button class="p" onclick="startTest(10)">Kurz (10)</button><button class="p" onclick="startTest(20)">Groß (20)</button>`;
 }
 function startTest(n) {
-  const a = Math.ceil(n * .4), b = Math.ceil(n * .3), c = n - a - b, tt = T();
-  const qs = sh([...sh(QZ()).slice(0, a).map(mcQ), ...sh(FL()).slice(0, b).map(fillQ), ...sh(tt).slice(0, c).map((t, i) => i % 2 ? termQ(t) : termMC(t, tt))]);
+  const ms = maps(), d = ms.length ? Math.ceil(n * .2) : 0, a = Math.ceil(n * .4), b = Math.ceil(n * .3), c = Math.max(0, n - a - b - d), tt = T();
+  const mq = sh([].concat(...ms.map(m => mapQs(m, "tap", 10)))).slice(0, d);
+  const qs = sh([...sh(QZ()).slice(0, a).map(mcQ), ...sh(FL()).slice(0, b).map(fillQ), ...sh(tt).slice(0, c).map((t, i) => i % 2 ? termQ(t) : termMC(t, tt)), ...mq]);
   start(qs, "Test");
 }
 

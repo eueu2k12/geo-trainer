@@ -3,7 +3,7 @@
 const L = (u, s, txt) => txt.split("\n").filter(Boolean).map(l => { const [q, a, e] = l.split("="); return { u, s, q, a, e: e || "" }; });
 const CAP = (u, s, pre, txt) => txt.split(";").map(p => { const [q, a] = p.split("="); return { u, s, q: pre + q, a }; });
 window.CONTENT = {
-  app: { title: "Geografie", child: "Mia", line: "Klasse 5 · Geografie", version: "Version 0.2611", copyright: "Copyright by Patrick Uhle", storageKey: "geografie", speechLang: "de-DE" },
+  app: { title: "Geografie", child: "Mia", line: "Klasse 5 · Geografie", version: "Version 0.2612", copyright: "© 2026 Patrick Uhle", storageKey: "geografie", speechLang: "de-DE" },
   units: [
     { id: "karte", name: "Kartenlesen", icon: "🧭" }, { id: "sachsen", name: "Sachsen", icon: "🏰" }, { id: "de", name: "Deutschland", icon: "🇩🇪" },
     { id: "land", name: "Großlandschaften", icon: "⛰️" }, { id: "meer", name: "Nord- und Ostsee", icon: "🌊" }, { id: "eu", name: "Europa", icon: "🇪🇺" },
@@ -32,7 +32,7 @@ window.CONTENT = {
   quiz: [
     { u: "de", s: "Nachbarländer", topic: "Deutschland", q: "Wie viele Nachbarländer hat Deutschland?", a: "9", wrong: ["7", "8", "10"], e: "Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien, Niederlande." },
     { u: "de", s: "Flüsse", topic: "Deutschland", q: "Welcher Fluss ist der Rhein-Nebenfluss in Frankfurt?", a: "Main", wrong: ["Elbe", "Oder", "Weser"], e: "" },
-    { u: "sachsen", s: "Städte", topic: "Sachsen", q: "Wie heißt die Landeshauptstadt von Sachsen?", a: "Dresden", wrong: ["Leipzig", "Chemnitz", "Görlitz"], e: "" },
+    { u: "sachsen", s: "Städte", topic: "Sachsen: Städte", q: "Wie heißt die Landeshauptstadt von Sachsen?", a: "Dresden", wrong: ["Leipzig", "Chemnitz", "Görlitz"], e: "" },
     { u: "kont", s: "Kontinente", topic: "Kontinente", q: "Auf welchem Kontinent liegt Brasilien?", a: "Südamerika", wrong: ["Afrika", "Asien", "Nordamerika"], e: "" },
     { u: "globus", s: "Gradnetz", topic: "Globus", q: "Wie heißt der Kreis, der die Erde in Nord und Süd teilt?", a: "Äquator", wrong: ["Nullmeridian", "Wendekreis", "Polarkreis"], e: "" },
     { u: "karte", s: "Kartenzeichen", topic: "Kartenlesen", q: "Wo steht, was die Zeichen auf der Karte bedeuten?", a: "In der Legende", wrong: ["Im Maßstab", "Im Titel", "Im Netz"], e: "" }
@@ -108,3 +108,59 @@ CONTENT.quiz.push(
   { u: "kont", s: "Kontinente", topic: "Kontinente", q: "Welcher Kontinent liegt zwischen Atlantik und Pazifik im Westen?", a: "Amerika", wrong: ["Asien", "Afrika", "Europa"], e: "Nord- und Südamerika." },
   { u: "kont", s: "Ozeane", topic: "Ozeane", q: "Welcher Ozean liegt zwischen Afrika und Australien?", a: "Indischer Ozean", wrong: ["Atlantischer Ozean", "Pazifischer Ozean", "Arktischer Ozean"], e: "" }
 );
+
+/* ---------- Sachsen: Erweiterung (Version 0.2612) ---------- */
+(function () {
+  const Q = (s, topic, q, a, wrong, e) => ({ u: "sachsen", s, topic, q, a, wrong, e: e || "" });
+  const T1 = "Sachsen: Städte", T2 = "Sachsen: Flüsse und Berge", T3 = "Sachsen: Nachbarn";
+  CONTENT.quiz.push(
+    Q("Städte", T1, "Welche Stadt ist die größte Stadt Sachsens?", "Leipzig", ["Dresden", "Chemnitz", "Zwickau"], "Leipzig hat mehr als 600 000 Einwohner. Dresden ist die Landeshauptstadt."),
+    Q("Städte", T1, "Welche Stadt hieß früher Karl-Marx-Stadt?", "Chemnitz", ["Zwickau", "Plauen", "Görlitz"]),
+    Q("Städte", T1, "Welche Stadt ist die östlichste Stadt Deutschlands?", "Görlitz", ["Zittau", "Bautzen", "Pirna"]),
+    Q("Städte", T1, "Welche Stadt liegt im Vogtland?", "Plauen", ["Freiberg", "Riesa", "Pirna"]),
+    Q("Städte", T1, "Welche Stadt ist für ihr Porzellan bekannt?", "Meißen", ["Pirna", "Riesa", "Freital"]),
+    Q("Städte", T1, "Pirna wird „Tor zu welchem Gebirge“ genannt?", "Elbsandsteingebirge", ["Erzgebirge", "Zittauer Gebirge", "Harz"], "Das Elbsandsteingebirge heißt auch Sächsische Schweiz."),
+    Q("Städte", T1, "Welche Stadt ist durch den Silberbergbau bekannt?", "Freiberg", ["Plauen", "Meißen", "Görlitz"]),
+    Q("Städte", T1, "In welcher Stadt stehen Frauenkirche und Zwinger?", "Dresden", ["Leipzig", "Chemnitz", "Bautzen"]),
+    Q("Städte", T1, "Welche Stadt wird Messestadt genannt?", "Leipzig", ["Dresden", "Plauen", "Riesa"]),
+    Q("Städte", T1, "In welcher Stadt wurde das Auto Trabant gebaut?", "Zwickau", ["Chemnitz", "Dresden", "Leipzig"]),
+    Q("Städte", T1, "Welche Stadt in der Oberlausitz ist das Zentrum der Sorben?", "Bautzen", ["Görlitz", "Zittau", "Hoyerswerda"]),
+    Q("Flüsse und Berge", T2, "Wie heißt der höchste Berg Sachsens?", "Fichtelberg", ["Brocken", "Zugspitze", "Lausche"]),
+    Q("Flüsse und Berge", T2, "Wie hoch ist der Fichtelberg ungefähr?", "1215 m", ["615 m", "1815 m", "2962 m"], "Die Zugspitze ist mit 2962 m der höchste Berg Deutschlands."),
+    Q("Flüsse und Berge", T2, "Welcher Fluss fließt durch Dresden?", "Elbe", ["Mulde", "Spree", "Neiße"]),
+    Q("Flüsse und Berge", T2, "Welcher Fluss bildet die Grenze zwischen Sachsen und Polen?", "Neiße", ["Elbe", "Spree", "Mulde"]),
+    Q("Flüsse und Berge", T2, "In welches Meer mündet die Elbe?", "Nordsee", ["Ostsee", "Schwarzes Meer", "Mittelmeer"]),
+    Q("Flüsse und Berge", T2, "Welcher Fluss fließt durch Bautzen?", "Spree", ["Elbe", "Mulde", "Weiße Elster"], "Die Spree fließt später auch durch Berlin."),
+    Q("Flüsse und Berge", T2, "Welcher Fluss fließt durch Plauen?", "Weiße Elster", ["Mulde", "Neiße", "Spree"]),
+    Q("Flüsse und Berge", T2, "Welcher Fluss fließt durch Zwickau?", "Mulde", ["Elbe", "Spree", "Neiße"], "Genauer: die Zwickauer Mulde."),
+    Q("Flüsse und Berge", T2, "Wo liegt das Erzgebirge?", "Im Süden an der Grenze zu Tschechien", ["Im Norden an der Grenze zu Brandenburg", "Im Westen an der Grenze zu Thüringen", "Im Osten an der Grenze zu Polen"]),
+    Q("Flüsse und Berge", T2, "Warum heißt das Erzgebirge so?", "Dort wurden früher Erze wie Silber abgebaut", ["Dort wurden früher Kohlen gefördert", "Dort wachsen besonders viele Eichen", "Dort wurden die ersten Autos gebaut"]),
+    Q("Flüsse und Berge", T2, "Welcher Felsen im Elbsandsteingebirge ist ein berühmter Aussichtspunkt?", "Bastei", ["Brocken", "Fichtelberg", "Lausche"]),
+    Q("Flüsse und Berge", T2, "Welches Gebirge liegt bei Bad Schandau und Königstein?", "Elbsandsteingebirge", ["Erzgebirge", "Zittauer Gebirge", "Harz"]),
+    Q("Flüsse und Berge", T2, "Wie ist die Landschaft im Norden Sachsens?", "Flaches Tiefland", ["Hochgebirge", "Mittelgebirge", "Küste"]),
+    Q("Nachbarn", T3, "Wie viele Nachbarn hat Sachsen (Bundesländer und Staaten zusammen)?", "6", ["4", "5", "7"], "Brandenburg, Sachsen-Anhalt, Thüringen, Bayern, Tschechien und Polen."),
+    Q("Nachbarn", T3, "Welches Bundesland grenzt NICHT an Sachsen?", "Mecklenburg-Vorpommern", ["Bayern", "Thüringen", "Brandenburg"]),
+    Q("Nachbarn", T3, "An welches Land grenzt Sachsen im Osten?", "Polen", ["Tschechien", "Österreich", "Slowakei"]),
+    Q("Nachbarn", T3, "An welches Land grenzt Sachsen im Süden?", "Tschechien", ["Polen", "Österreich", "Schweiz"]),
+    Q("Nachbarn", T3, "Welches Bundesland liegt westlich von Sachsen (Hauptstadt Erfurt)?", "Thüringen", ["Bayern", "Hessen", "Sachsen-Anhalt"])
+  );
+  const F = (s, q, a, e) => ({ u: "sachsen", s, q, a, e: e || "" });
+  CONTENT.fill.push(
+    F("Städte", "Die Landeshauptstadt von Sachsen heißt ___.", "Dresden"),
+    F("Städte", "Die größte Stadt Sachsens heißt ___.", "Leipzig"),
+    F("Städte", "Pirna ist das Tor zur Sächsischen ___.", "Schweiz"),
+    F("Städte", "Plauen liegt im ___.", "Vogtland"),
+    F("Städte", "Die Stadt ___ ist bekannt für ihr Porzellan.", "Meißen"),
+    F("Flüsse und Berge", "Der höchste Berg Sachsens heißt ___.", "Fichtelberg"),
+    F("Flüsse und Berge", "Das Gebirge an der Grenze zu Tschechien heißt ___.", "Erzgebirge"),
+    F("Flüsse und Berge", "Die ___ bildet die Grenze zwischen Sachsen und Polen.", "Neiße|Lausitzer Neiße"),
+    F("Flüsse und Berge", "Die Spree fließt durch Bautzen und später durch die Hauptstadt ___.", "Berlin"),
+    F("Flüsse und Berge", "Die Stadt Görlitz liegt an der ___.", "Neiße|Lausitzer Neiße"),
+    F("Nachbarn", "Sachsen grenzt im Osten an ___.", "Polen"),
+    F("Nachbarn", "Sachsen grenzt im Süden an ___.", "Tschechien"),
+    F("Nachbarn", "Das Bundesland nördlich von Sachsen heißt ___.", "Brandenburg", "Die Hauptstadt ist Potsdam.")
+  );
+  CONTENT.terms.push(...L("sachsen", "Städte", "Stadt im Vogtland=Plauen\nStadt, die für Porzellan bekannt ist=Meißen\nStadt mit Frauenkirche und Zwinger=Dresden\nÖstlichste Stadt Deutschlands=Görlitz\nBergstadt, bekannt für den Silberbergbau=Freiberg\nStadt, in der früher der Trabant gebaut wurde=Zwickau\nStadt der Sorben in der Oberlausitz=Bautzen"),
+    ...L("sachsen", "Flüsse und Berge", "Fluss an der Grenze zu Polen=Neiße|Lausitzer Neiße\nFluss durch Bautzen=Spree\nFluss durch Plauen=Weiße Elster\nFluss durch Zwickau=Mulde|Zwickauer Mulde\nFluss durch Hoyerswerda=Schwarze Elster\nHöhe des Fichtelbergs in Metern=1215\nGebirge, in dem früher Silber abgebaut wurde=Erzgebirge"),
+    ...L("sachsen", "Nachbarn", "Welches Bundesland liegt nördlich von Sachsen (Potsdam)?=Brandenburg\nWelches Bundesland liegt nordwestlich von Sachsen (Magdeburg)?=Sachsen-Anhalt\nWelches Bundesland liegt im Südwesten von Sachsen (München)?=Bayern"));
+})();
