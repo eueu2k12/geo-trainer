@@ -24,7 +24,7 @@ const COL = {
 const LOGO = `<svg width="60" height="60" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-label="Logo"><rect width="512" height="512" rx="96" fill="#8fd0ff"/><circle cx="256" cy="256" r="190" fill="#2f6fed" stroke="#1b1b1b" stroke-width="14"/><path d="M150 190c30-40 90-50 120-20 20 20-10 45-30 60-30 20-30 50-60 40-30-10-60-50-30-80z" fill="#43c47c" stroke="#1b1b1b" stroke-width="8" stroke-linejoin="round"/><path d="M300 290c30-10 70 0 80 30 8 30-30 70-60 60-30-10-30-60-20-90z" fill="#43c47c" stroke="#1b1b1b" stroke-width="8" stroke-linejoin="round"/><path d="M330 150c20-10 50 0 50 20s-30 30-50 20-10-30 0-40z" fill="#43c47c" stroke="#1b1b1b" stroke-width="8" stroke-linejoin="round"/></svg>`;
 
 function defS() {
-  return { pts: 0, st: {}, t: {}, th: {}, bad: {}, mine: [], err: [], sel: [UN[0]],
+  return { pts: 0, ph: {}, st: {}, t: {}, th: {}, bad: {}, mine: [], err: [], sel: [UN[0]],
            set: { mode: "auto", color: "blau" } };
 }
 let S = null;
@@ -56,7 +56,7 @@ function accepts(list, v) {
 let Q = null, V = { unit: "all", w: null, res: null, last: null };
 function rec(keys, g) {                                     // Statistik je Unit/Thema + Punkte
   [].concat(keys).forEach(k => { S.st[k] = S.st[k] || [0, 0]; S.st[k][g ? 0 : 1]++; });
-  if (g) S.pts += 10;
+  if (g) { S.pts += 10; S.ph = S.ph || {}; const d = dk(new Date()); S.ph[d] = (S.ph[d] || 0) + 10; }
   save();
 }
 const mcQ = x => ({ q: x.q, a: x.a, opts: sh([x.a].concat(x.wrong || [])), e: x.e || "",
@@ -82,7 +82,7 @@ function quiz() {
   if (!Q) return home();
   const q = Q.qs[Q.i];
   if (!q) return `<h1>Fertig! 🎉</h1><div class="card"><div class="big">${Q.ok} von ${Q.qs.length} richtig</div><p>${Q.ok == Q.qs.length ? "Perfekt!" : Q.ok >= Q.qs.length * .7 ? "Sehr gut gemacht!" : "Übung hilft – versuch es gleich noch einmal."}</p><a class="btn p" href="#home">Zur Startseite</a></div>`;
-  let h = `<h1>${esc(Q.t)}</h1><p class="mu">Frage ${Q.i + 1} von ${Q.qs.length}</p><div class="card">${q.vis || ""}<div class="big">${esc(q.q)}</div>${q.map ? zoomBar(q.map) + mapSvg(q.map, { tap: Q.sel == null && q.tg != null, hi: q.hi, ok: Q.sel != null ? q.tg : null, bad: Q.sel == "✗" ? Q.tap : null }) : ""}`;
+  let h = `<h1>${esc(Q.t)}</h1><p class="mu">Frage ${Q.i + 1} von ${Q.qs.length}</p><div class="card">${q.vis || ""}<div class="big">${esc(q.q)}</div>${q.map ? zoomBar(q.map) + mapSvg(q.map, { tap: Q.sel == null && q.tg != null, hi: q.hi, ths: q.ths, ok: Q.sel != null ? q.tg : null, bad: Q.sel == "✗" ? Q.tap : null }) : ""}`;
   q.opts.forEach((o, i) => {
     const c = Q.sel == null ? "" : o == q.a ? "ok" : o == Q.sel ? "bad" : "";
     h += `<button class="opt ${c}" onclick="ans(${i})">${esc(o)}</button>`;
@@ -105,9 +105,9 @@ function tans() {
 function nxt() { Q.i++; Q.sel = null; Q.tap = null; render(); }
 /* Karten: Region antippen oder markierte Region benennen (Karten stehen in maps.js) */
 function mapSvg(m, o) { o = o || {}; const M = MAPS[m], fn = o.fn || "tapMap";
-  const cls = (id, r) => "rg" + (r.l ? " ln" : "") + (o.hi == id ? " hi" : "") + (o.ok == id ? " ok" : "") + (o.bad == id ? " bad" : "");
+  const ok_ = r => !o.ths || !r.s || o.ths.includes(r.s), cls = (id, r) => "rg" + (r.iv ? " iv" : "") + (r.l ? " ln" : "") + (o.hi == id ? " hi" : "") + (o.ok == id ? " ok" : "") + (o.bad == id ? " bad" : "");
   const svg = `<svg viewBox="${M.vb}" class="map${M.img ? " im" : ""}">` + (M.img ? `<image href="${M.img}" width="${M.w}" height="${M.h}"/>` : "") +
-    Object.entries(M.r).map(([id, r]) => r.c ? `<path d="${r.d}" class="rg ctx"/>` :
+    Object.entries(M.r).map(([id, r]) => r.c || (!ok_(r) && r.b) ? `<path d="${r.d}" class="rg ctx"/>` : !ok_(r) ? "" :
       (r.h && o.tap ? `<path d="${r.d}" class="hit" onclick="${fn}('${id}')"/>` : "") +
       `<path d="${r.d}" class="${cls(id, r)}"${o.tap ? ` onclick="${fn}('${id}')"` : ""}/>`).join("") +
     (M.x || "") + (o.lb && M.lb ? M.lb : "") + `</svg>`;
@@ -126,10 +126,10 @@ function mapQs(m, kind, n) {
   const M = MAPS[m], th = S.th[M.u];
   const ids = Object.keys(M.r).filter(k => !M.r[k].c && (!M.r[k].s || !th || th.includes(M.r[k].s)));
   return sh(ids).slice(0, n).map(id => { const nm = M.r[id].n, k = [M.u, "t:Karte"];
-    if (kind == "tap") return { q: "Tippe auf der Karte: " + nm, a: nm, opts: [], map: m, tg: id, e: "Gesucht war: " + nm, k };
+    if (kind == "tap") return { q: "Tippe auf der Karte: " + nm, a: nm, opts: [], map: m, tg: id, ths: th, e: "Gesucht war: " + nm, k };
     const same = ids.filter(x => x != id && M.r[x].s == M.r[id].s), rest = ids.filter(x => x != id && !same.includes(x));
     const wr = sh(same).concat(sh(rest)).slice(0, 3).map(x => M.r[x].n);
-    return { q: M.ask || "Wie heißt das markierte Gebiet?", a: nm, opts: sh([nm].concat(wr)), map: m, hi: id, e: "", k }; });
+    return { q: M.ask || "Wie heißt das markierte Gebiet?", a: nm, opts: sh([nm].concat(wr)), map: m, hi: id, ths: th, e: "", k }; });
 }
 function mapGo(m, kind) { start(mapQs(m, kind, 10), MAPS[m].title); }
 
@@ -150,7 +150,7 @@ function errRec(q, g) {
   const key = (q.q || "") + "|" + q.a; const it = S.err.find(x => x.key == key);
   if (it) { if (g) { it.ok = (it.ok || 0) + 1; if (it.ok >= 2) S.err = S.err.filter(x => x !== it); } else it.ok = 0; }
   else if (!g && !Q.er) {
-    S.err.push({ key, q: q.q, a: q.a, o: q.opts, e: q.e, k: q.k, ty: q.ty, acc: q.acc, vis: q.vis, sp: q.sp, spA: q.spA, map: q.map, tg: q.tg, hi: q.hi, ok: 0 });
+    S.err.push({ key, q: q.q, a: q.a, o: q.opts, e: q.e, k: q.k, ty: q.ty, acc: q.acc, vis: q.vis, sp: q.sp, spA: q.spA, map: q.map, tg: q.tg, hi: q.hi, ths: q.ths, ok: 0 });
     if (S.err.length > 150) S.err.shift();
   }
   save();
@@ -164,7 +164,9 @@ function render() {
   const vn = v.indexOf("lk-") == 0 && window.MAPS[v.slice(3)] ? "b-" + MAPS[v.slice(3)].u : v;
   $("#nav").innerHTML = NAV.map(n => `<a href="#${n[0]}" class="${n[0] == vn ? "on" : ""}">${n[1]}</a>`).join("");
   const f = v.indexOf("b-") == 0 ? () => bereich(v.slice(2)) : v.indexOf("lk-") == 0 ? () => lernkarte(v.slice(3)) : ({ home, begriffe, quizwahl, luecken, test, fortschritt, fehler, einstellungen, quiz }[v] || home);
+  const zw0 = document.querySelector(".zw"), keep = zw0 && v.indexOf("lk-") == 0 ? [zw0.scrollLeft, zw0.scrollTop] : null;
   $("#app").innerHTML = f();
+  if (keep) { const z1 = document.querySelector(".zw"); if (z1) { z1.scrollLeft = keep[0]; z1.scrollTop = keep[1]; } }
   const a = $("#ans") || $("#qa"); if (a && (a.id == "qa" || !V.res)) a.focus();
   if (v == "quiz") centerMap();
 }
@@ -261,7 +263,7 @@ function startTest(n) {
 function fortschritt() {
   const rows = Object.entries(S.st).sort();
   const hard = allT().filter(t => ws(tkey(t)).bad > ws(tkey(t)).ok).sort((a, b) => (ws(tkey(b)).bad - ws(tkey(b)).ok) - (ws(tkey(a)).bad - ws(tkey(a)).ok)).slice(0, 10);
-  let h = `<h1>Fortschritt</h1><div class="card"><div class="big">${S.pts} Punkte</div></div><h2>Pro Bereich / Thema</h2>`;
+  let h = `<h1>Fortschritt</h1><div class="card"><div class="big" style="display:flex;justify-content:space-between;align-items:center"><span>${S.pts} Punkte</span><button class="rf" onclick="drawChart(this)" aria-label="Diagramm aktualisieren" title="Diagramm aktualisieren"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.6L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.6L20 15.5"/><path d="M20 20v-4.5h-4.5"/></svg></button></div>${chartHtml()}</div><h2>Pro Bereich / Thema</h2>`;
   if (!rows.length) h += `<p class="mu">Noch nichts geübt – los geht’s!</p>`;
   rows.forEach(([k, [o, b]]) => {
     const p = Math.round(o / (o + b) * 100), name = k.indexOf("t:") == 0 ? "Thema: " + k.slice(2) : (UNAME[k] || k);
@@ -333,7 +335,46 @@ function bundGo() {
   const caps = C.caps, M = MAPS.de, ids = Object.keys(caps), k = ["de", "t:Hauptstädte"], n = id => M.r[id].n, oth = id => sh(ids.filter(x => x != id)).slice(0, 3);
   const mc = id => ({ q: "Hauptstadt von " + n(id) + "?", a: caps[id], opts: sh([caps[id]].concat(oth(id).map(x => caps[x]))), e: "", k });
   const rv = id => ({ q: caps[id] + " ist die Hauptstadt von …", a: n(id), opts: sh([n(id)].concat(oth(id).map(n))), e: "", k });
-  const tp = id => ({ q: "Tippe auf das Bundesland mit der Hauptstadt " + caps[id], a: n(id), opts: [], map: "de", tg: id, e: "Gesucht: " + n(id), k });
+  const tp = id => ({ q: "Tippe auf das Bundesland mit der Hauptstadt " + caps[id], a: n(id), opts: [], map: "de", tg: id, ths: ["Bundesländer"], e: "Gesucht: " + n(id), k });
   const p = sh(ids);
   start(sh(p.slice(0, 4).map(mc).concat(p.slice(4, 8).map(rv), p.slice(8, 12).map(tp))), "Bundesländer und Hauptstädte");
+}
+
+/* ---------- Punkte-Diagramm je Kalendermonat, Vormonat, bester Monat, Auszeichnungen ---------- */
+const mkey = (y, m) => y + "-" + pad(m + 1);
+function monthSums() { const o = {}; Object.entries(S.ph || {}).forEach(([d, p]) => { const k = d.slice(0, 7); o[k] = (o[k] || 0) + p; }); return o; }
+const mname = (y, m) => new Date(y, m, 1).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+const AW = [[100, "Anfänger", "🌱"], [500, "Entdecker", "🧭"], [1000, "Landkarten-Held", "🗺️"], [5000, "Weltenbummler", "🌍"], [10000, "Experte", "🏆"]];
+function chartHtml() {
+  const now = new Date(), off = Math.min(0, V.mo || 0), dt = new Date(now.getFullYear(), now.getMonth() + off, 1), y = dt.getFullYear(), m = dt.getMonth();
+  const ms = monthSums(), key = mkey(y, m), dim = new Date(y, m + 1, 0).getDate(), cur = off == 0;
+  const pm = new Date(y, m - 1, 1), pk = mkey(pm.getFullYear(), pm.getMonth());
+  const days = []; let last = cur ? now.getDate() : 0;
+  for (let d = 1; d <= dim; d++) { const p = (S.ph || {})[key + "-" + pad(d)] || 0; days.push(p); if (!cur && p) last = d; }
+  if (!last) last = 1;
+  const cum = [0]; for (let d = 1; d <= last; d++) cum.push(cum[d - 1] + days[d - 1]);
+  const total = ms[key] || 0, top = Math.max(100, Math.ceil(Math.max(...cum) / 100) * 100);
+  const L = 36, R = 330, T = 12, B = 168, X = d => L + d / dim * (R - L), Yv = v => B - v / top * (B - T);
+  const line = cum.map((v, d) => (d ? "L" : "M") + X(d).toFixed(1) + " " + Yv(v).toFixed(1)).join("");
+  const grid = [0, .5, 1].map(f => `<line x1="${L}" x2="${R}" y1="${Yv(top * f)}" y2="${Yv(top * f)}" stroke="var(--bd)"/><text x="${L - 4}" y="${Yv(top * f) + 4}" text-anchor="end" font-size="10" fill="var(--mu)">${Math.round(top * f)}</text>`).join("");
+  const xl = [1, Math.round(dim / 3), Math.round(dim * 2 / 3), dim].map(d => `<text x="${X(d)}" y="184" text-anchor="middle" font-size="10" fill="var(--mu)">${d}</text>`).join("");
+  const ex = X(last), ey = Yv(cum[last]);
+  const best = Object.entries(ms).sort((a, b) => b[1] - a[1])[0], bn = best ? mname(+best[0].slice(0, 4), +best[0].slice(5) - 1) + " – " + best[1] + " Punkte" : "noch kein Monat";
+  const title = AW.filter(a => S.pts >= a[0]).pop();
+  const hasPrev = Object.keys(ms).some(k => k < key);
+  return `<div style="margin-top:12px"><div class="row" style="border:0"><b>${esc(mname(y, m))}</b><span>${total} Punkte</span></div>
+  <svg viewBox="0 0 340 190" style="width:100%;display:block">${grid}${xl}<line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="var(--bd)"/>
+  <path id="cl" d="${line}" pathLength="1" fill="none" stroke="var(--pr)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"/>
+  <g id="ce" opacity="0"><circle cx="${ex}" cy="${ey}" r="5" fill="var(--pr)"/><text x="${Math.min(ex, R - 18)}" y="${Math.max(ey - 10, 10)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--tx)">${cum[last]}</text></g></svg>
+  <p class="mu" style="margin:4px 0;font-size:14px">Tippe auf ⟳ – dann fährt die Linie los. Tage im Monat: 1–${dim}.</p>
+  <button onclick="V.mo=${off - 1};render()" ${hasPrev ? "" : "disabled"}>◀ Vormonat${hasPrev ? " · " + (ms[pk] || 0) + " P." : ""}</button>${cur ? "" : `<button onclick="V.mo=${off + 1};render()">Weiter ▶</button>`}
+  <div class="row"><span>🏅 Bester Monat</span><b>${esc(bn)}</b></div>
+  <div style="margin-top:8px"><b>Auszeichnungen</b>${title ? ` <span class="good">· Dein Titel: ${title[2]} ${title[1]}</span>` : ` <span class="mu">· noch ohne Titel</span>`}<div class="aw">${AW.map(a => `<span class="${S.pts >= a[0] ? "got" : ""}"><i>${S.pts >= a[0] ? a[2] : "🔒"}</i>${a[1]}<small>${a[0]}</small></span>`).join("")}</div></div></div>`;
+}
+function drawChart(btn) {
+  const p = document.getElementById("cl"), e = document.getElementById("ce"); if (!p) return;
+  btn.classList.add("spin"); setTimeout(() => btn.classList.remove("spin"), 900);
+  p.style.transition = "none"; p.style.strokeDashoffset = "1"; e.style.transition = "none"; e.setAttribute("opacity", "0"); p.getBoundingClientRect();
+  p.style.transition = "stroke-dashoffset 1.8s ease-out"; p.style.strokeDashoffset = "0";
+  setTimeout(() => { e.style.transition = "opacity .4s"; e.setAttribute("opacity", "1"); }, 1700);
 }

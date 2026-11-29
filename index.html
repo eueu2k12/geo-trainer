@@ -47,8 +47,11 @@ textarea{min-height:110px}
 .chk{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--bd)}.chk input{width:26px;height:26px;min-height:0;margin:0;flex:none}.chk span:first-of-type{flex:1}
 @media (max-width:420px){.grid{gap:8px}body{font-size:17px}}
 .map{width:100%;max-height:65vh;display:block;background:#c6ecff;border-radius:10px}.rg{fill:#fefee9;stroke:#777;stroke-width:2;fill-rule:evenodd;cursor:pointer}.im .rg{fill:transparent;stroke:none}.co{fill:none;stroke:#1a85b8;stroke-width:3;pointer-events:none}.rg.hi{fill:var(--pr);fill-opacity:.6}.rg.ok{fill:#2fb35a;fill-opacity:.65}.rg.bad{fill:#e04040;fill-opacity:.65}
+.rg.iv{fill:transparent;stroke:none}.rg.iv.hi{fill:var(--pr);fill-opacity:.6}.rg.iv.ok{fill:#2fb35a;fill-opacity:.65}.rg.iv.bad{fill:#e04040;fill-opacity:.65}
 .rg.ln{fill:none}.rg.ln.hi,.rg.ln.ok,.rg.ln.bad{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.85}.rg.ln.hi{stroke:var(--pr)}.rg.ln.ok{stroke:#2fb35a}.rg.ln.bad{stroke:#e04040}
 .zw{overflow:auto;max-height:70vh;border-radius:10px;-webkit-overflow-scrolling:touch}.zw .map{max-height:none}.zb{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 8px}.zb button{min-width:48px;margin:0;font-size:22px}
+.rf{width:48px;padding:0;border-radius:50%;margin:0;color:var(--pr);display:inline-flex;align-items:center;justify-content:center}.rf svg{transition:transform .9s}.rf.spin svg{transform:rotate(360deg)}button:disabled{opacity:.45}
+.aw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.aw span{flex:1 1 90px;text-align:center;border:1px solid var(--bd);border-radius:12px;padding:8px 4px;font-size:13px;color:var(--mu);background:var(--bg)}.aw span.got{border-color:var(--ok);color:var(--tx);background:var(--card);font-weight:600}.aw i{display:block;font-style:normal;font-size:26px}.aw small{display:block;font-weight:400;color:var(--mu)}
 .hit{fill:none;stroke:transparent;stroke-width:22;pointer-events:stroke;cursor:pointer}.ctx{cursor:default}
 </style>
 </head>
@@ -60,6 +63,7 @@ textarea{min-height:110px}
 <!-- 1) Inhalte (hier pflegst du Fächer, Units, Aufgaben) -->
 <script src="maps.js"></script>
 <script src="maps-sn.js"></script>
+<script src="maps-de.js"></script>
 <script src="content.js"></script>
 <!-- 2) Allgemeine App-Logik (normalerweise nicht ändern) -->
 <script src="app.js"></script>

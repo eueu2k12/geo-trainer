@@ -3,7 +3,7 @@
 const L = (u, s, txt) => txt.split("\n").filter(Boolean).map(l => { const [q, a, e] = l.split("="); return { u, s, q, a, e: e || "" }; });
 const CAP = (u, s, pre, txt) => txt.split(";").map(p => { const [q, a] = p.split("="); return { u, s, q: pre + q, a }; });
 window.CONTENT = {
-  app: { title: "Geografie", child: "Mia", line: "Klasse 5 · Geografie", version: "Version 0.2612", copyright: "© 2026 Patrick Uhle", storageKey: "geografie", speechLang: "de-DE" },
+  app: { title: "Geografie", child: "Mia", line: "Klasse 5 · Geografie", version: "Version 0.2612", copyright: "Copyright by Patrick Uhle", storageKey: "geografie", speechLang: "de-DE" },
   units: [
     { id: "karte", name: "Kartenlesen", icon: "🧭" }, { id: "sachsen", name: "Sachsen", icon: "🏰" }, { id: "de", name: "Deutschland", icon: "🇩🇪" },
     { id: "land", name: "Großlandschaften", icon: "⛰️" }, { id: "meer", name: "Nord- und Ostsee", icon: "🌊" }, { id: "eu", name: "Europa", icon: "🇪🇺" },
