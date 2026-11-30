@@ -82,7 +82,7 @@ function quiz() {
   if (!Q) return home();
   const q = Q.qs[Q.i];
   if (!q) return `<h1>Fertig! 🎉</h1><div class="card"><div class="big">${Q.ok} von ${Q.qs.length} richtig</div><p>${Q.ok == Q.qs.length ? "Perfekt!" : Q.ok >= Q.qs.length * .7 ? "Sehr gut gemacht!" : "Übung hilft – versuch es gleich noch einmal."}</p><a class="btn p" href="#home">Zur Startseite</a></div>`;
-  let h = `<h1>${esc(Q.t)}</h1><p class="mu">Frage ${Q.i + 1} von ${Q.qs.length}</p><div class="card">${q.vis || ""}<div class="big">${esc(q.q)}</div>${q.map ? zoomBar(q.map) + mapSvg(q.map, { tap: Q.sel == null && q.tg != null, hi: q.hi, ths: q.ths, ok: Q.sel != null ? q.tg : null, bad: Q.sel == "✗" ? Q.tap : null }) : ""}`;
+  let h = `<h1>${esc(Q.t)}</h1><p class="mu">Frage ${Q.i + 1} von ${Q.qs.length}</p><div class="card">${q.vis || ""}<div class="big">${esc(q.q)}</div>${q.gl ? glQuiz(q) : ""}${q.map ? zoomBar(q.map) + mapSvg(q.map, { tap: Q.sel == null && q.tg != null, hi: q.hi, ths: q.ths, ok: Q.sel != null ? q.tg : null, bad: Q.sel == "✗" ? Q.tap : null }) : ""}`;
   q.opts.forEach((o, i) => {
     const c = Q.sel == null ? "" : o == q.a ? "ok" : o == Q.sel ? "bad" : "";
     h += `<button class="opt ${c}" onclick="ans(${i})">${esc(o)}</button>`;
@@ -150,7 +150,7 @@ function errRec(q, g) {
   const key = (q.q || "") + "|" + q.a; const it = S.err.find(x => x.key == key);
   if (it) { if (g) { it.ok = (it.ok || 0) + 1; if (it.ok >= 2) S.err = S.err.filter(x => x !== it); } else it.ok = 0; }
   else if (!g && !Q.er) {
-    S.err.push({ key, q: q.q, a: q.a, o: q.opts, e: q.e, k: q.k, ty: q.ty, acc: q.acc, vis: q.vis, sp: q.sp, spA: q.spA, map: q.map, tg: q.tg, hi: q.hi, ths: q.ths, ok: 0 });
+    S.err.push({ key, q: q.q, a: q.a, o: q.opts, e: q.e, k: q.k, ty: q.ty, acc: q.acc, vis: q.vis, sp: q.sp, spA: q.spA, map: q.map, tg: q.tg, hi: q.hi, ths: q.ths, gl: q.gl, ok: 0 });
     if (S.err.length > 150) S.err.shift();
   }
   save();
@@ -161,14 +161,15 @@ function errGo(n) { start(sh(S.err || []).slice(0, n).map(it => ({ ...it, opts: 
 const NAV = [["home", "Start"]].concat(C.units.map(u => ["b-" + u.id, u.name]), [["test", "Test"], ["fortschritt", "Fortschritt"], ["fehler", "Fehler"], ["einstellungen", "Einstellungen"]]);
 function render() {
   const v = location.hash.slice(1) || "home";
-  const vn = v.indexOf("lk-") == 0 && window.MAPS[v.slice(3)] ? "b-" + MAPS[v.slice(3)].u : v;
+  const vn = v == "gl" ? "b-globus" : v.indexOf("lk-") == 0 && window.MAPS[v.slice(3)] ? "b-" + MAPS[v.slice(3)].u : v;
   $("#nav").innerHTML = NAV.map(n => `<a href="#${n[0]}" class="${n[0] == vn ? "on" : ""}">${n[1]}</a>`).join("");
-  const f = v.indexOf("b-") == 0 ? () => bereich(v.slice(2)) : v.indexOf("lk-") == 0 ? () => lernkarte(v.slice(3)) : ({ home, begriffe, quizwahl, luecken, test, fortschritt, fehler, einstellungen, quiz }[v] || home);
+  const f = v.indexOf("b-") == 0 ? () => bereich(v.slice(2)) : v.indexOf("lk-") == 0 ? () => lernkarte(v.slice(3)) : v == "gl" ? lernglobus : ({ home, begriffe, quizwahl, luecken, test, fortschritt, fehler, einstellungen, quiz }[v] || home);
   const zw0 = document.querySelector(".zw"), keep = zw0 && v.indexOf("lk-") == 0 ? [zw0.scrollLeft, zw0.scrollTop] : null;
   $("#app").innerHTML = f();
   if (keep) { const z1 = document.querySelector(".zw"); if (z1) { z1.scrollLeft = keep[0]; z1.scrollTop = keep[1]; } }
   const a = $("#ans") || $("#qa"); if (a && (a.id == "qa" || !V.res)) a.focus();
   if (v == "quiz") centerMap();
+  if (v == "gl") glBind();
 }
 /* Große Karten: markierte bzw. richtige Stelle in die Mitte des Ausschnitts holen */
 function centerMap() {
@@ -189,6 +190,7 @@ function bereich(u) {
   return `<h1>${esc(UNAME[u])}</h1><p class="mu">${T().length} Begriffe · ${QZ().length} Quizfragen · ${FL().length} Lückentexte</p>` +
     (th.length ? `<div class="card"><b>Was möchtest du üben?</b>${th.map(t => chk(a.includes(t), `toggleTh('${u}','${t}')`, t)).join("")}</div>` : "") +
     `<button class="p" onclick="location.hash='#begriffe'">📚 Begriffe</button><button class="p" onclick="location.hash='#quizwahl'">✅ Quiz</button><button class="p" onclick="location.hash='#luecken'">📝 Lückentexte</button><button class="p" onclick="startTest(10)">🏆 Test</button>` + (u == "de" ? `<button class="p" onclick="bundGo()">🏙️ Bundesländer und Hauptstädte</button>` : "") +
+    (u == "globus" ? `<div class="card"><b>🌐 Globus</b><br><button class="p" onclick="location.hash='#gl'">🌐 Globus erkunden</button><button class="p" onclick="glGo('tap')">Auf dem Globus antippen</button><button class="p" onclick="glGo('ask')">Markiertes benennen</button></div>` : "") +
     maps().map(m => `<div class="card"><b>🗺️ ${esc(MAPS[m].title)}</b><br>${MAPS[m].lb ? `<button class="p" onclick="location.hash='#lk-${m}'">🗺️ Karte lernen</button>` : ""}<button class="p" onclick="mapGo('${m}','tap')">Auf der Karte antippen</button><button class="p" onclick="mapGo('${m}','ask')">Markiertes benennen</button></div>`).join("");
 }
 const dk = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());

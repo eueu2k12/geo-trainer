@@ -164,3 +164,32 @@ CONTENT.quiz.push(
     ...L("sachsen", "Flüsse und Berge", "Fluss an der Grenze zu Polen=Neiße|Lausitzer Neiße\nFluss durch Bautzen=Spree\nFluss durch Plauen=Weiße Elster\nFluss durch Zwickau=Mulde|Zwickauer Mulde\nFluss durch Hoyerswerda=Schwarze Elster\nHöhe des Fichtelbergs in Metern=1215\nGebirge, in dem früher Silber abgebaut wurde=Erzgebirge"),
     ...L("sachsen", "Nachbarn", "Welches Bundesland liegt nördlich von Sachsen (Potsdam)?=Brandenburg\nWelches Bundesland liegt nordwestlich von Sachsen (Magdeburg)?=Sachsen-Anhalt\nWelches Bundesland liegt im Südwesten von Sachsen (München)?=Bayern"));
 })();
+
+/* ---------- Globus: Erweiterung (Gradnetz) ---------- */
+(function () {
+  const Q = (q, a, wrong, e) => ({ u: "globus", s: "Gradnetz", topic: "Globus", q, a, wrong, e: e || "" });
+  CONTENT.quiz.push(
+    Q("Bei wie viel Grad liegt der Äquator?", "0°", ["23,5°", "66,5°", "90°"]),
+    Q("Wie heißen die Linien, die von Pol zu Pol verlaufen?", "Längenkreise (Meridiane)", ["Breitenkreise", "Wendekreise", "Polarkreise"]),
+    Q("Wie heißen die Linien, die parallel zum Äquator verlaufen?", "Breitenkreise", ["Längenkreise", "Meridiane", "Nullmeridiane"]),
+    Q("Welche Halbkugel liegt nördlich des Äquators?", "Nordhalbkugel", ["Südhalbkugel", "Osthalbkugel", "Westhalbkugel"]),
+    Q("Durch welchen Stadtteil von London verläuft der Nullmeridian?", "Greenwich", ["Westminster", "Camden", "Kensington"]),
+    Q("Der Nullmeridian teilt die Erde in welche zwei Halbkugeln?", "Ost- und Westhalbkugel", ["Nord- und Südhalbkugel", "Land- und Wasserhalbkugel", "Tag- und Nachthalbkugel"]),
+    Q("Wo laufen alle Längenkreise zusammen?", "An den Polen", ["Am Äquator", "Am Nullmeridian", "An den Wendekreisen"]),
+    Q("Welche Breite hat der Nordpol?", "90° Nord", ["0°", "23,5° Nord", "66,5° Nord"]),
+    Q("Wie weit sind die Wendekreise ungefähr vom Äquator entfernt?", "Etwa 23,5° (nördlich und südlich)", ["Etwa 10°", "Etwa 45°", "Etwa 66,5°"]),
+    Q("Bei etwa wie viel Grad liegen die Polarkreise?", "Etwa 66,5° (Nord und Süd)", ["Etwa 23,5°", "Etwa 45°", "Etwa 90°"]),
+    Q("Welcher Wendekreis liegt auf der Nordhalbkugel?", "Wendekreis des Krebses", ["Wendekreis des Steinbocks", "Nördlicher Polarkreis", "Äquator"]),
+    Q("Welcher Meridian liegt dem Nullmeridian genau gegenüber?", "Der 180°-Meridian", ["Der 90°-Meridian", "Der Äquator", "Der Wendekreis"]),
+    Q("Wie viele Längenkreise gibt es, wenn man jeden Grad zählt?", "360", ["90", "180", "720"])
+  );
+  CONTENT.fill.push(
+    { u: "globus", s: "Gradnetz", q: "Der Äquator liegt bei ___ Grad Breite.", a: "0", e: "" },
+    { u: "globus", s: "Gradnetz", q: "Die Linien von Pol zu Pol heißen ___.", a: "Längenkreise|Meridiane", e: "" },
+    { u: "globus", s: "Gradnetz", q: "Die Linien parallel zum Äquator heißen ___.", a: "Breitenkreise", e: "" },
+    { u: "globus", s: "Gradnetz", q: "Nördlich des Äquators liegt die ___.", a: "Nordhalbkugel", e: "" },
+    { u: "globus", s: "Gradnetz", q: "Am ___ laufen alle Längenkreise zusammen.", a: "Pol|Nordpol|Südpol|Pole", e: "" },
+    { u: "globus", s: "Gradnetz", q: "Der Wendekreis des ___ liegt auf der Nordhalbkugel.", a: "Krebses", e: "" }
+  );
+  CONTENT.terms.push(...L("globus", "Gradnetz", "Welcher Breitenkreis liegt bei 90° Nord?=Nordpol\nWie heißt der Breitenkreis bei 23,5° Nord?=Wendekreis des Krebses\nWie heißt der Breitenkreis bei 23,5° Süd?=Wendekreis des Steinbocks\nWie heißt der Kreis bei etwa 66,5° Nord?=Nördlicher Polarkreis\nWie heißt der Meridian bei 180°?=Gegenmeridian|180°-Meridian\nHalbkugel östlich des Nullmeridians=Osthalbkugel\nHalbkugel westlich des Nullmeridians=Westhalbkugel"));
+})();
