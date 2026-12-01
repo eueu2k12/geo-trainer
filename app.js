@@ -108,7 +108,7 @@ function mapSvg(m, o) { o = o || {}; const M = MAPS[m], fn = o.fn || "tapMap";
   const ok_ = r => !o.ths || !r.s || o.ths.includes(r.s), cls = (id, r) => "rg" + (r.iv ? " iv" : "") + (r.l ? " ln" : "") + (o.hi == id ? " hi" : "") + (o.ok == id ? " ok" : "") + (o.bad == id ? " bad" : "");
   const svg = `<svg viewBox="${M.vb}" class="map${M.img ? " im" : ""}">` + (M.img ? `<image href="${M.img}" width="${M.w}" height="${M.h}"/>` : "") +
     Object.entries(M.r).map(([id, r]) => r.c || (!ok_(r) && r.b) ? `<path d="${r.d}" class="rg ctx"/>` : !ok_(r) ? "" :
-      (r.h && o.tap ? `<path d="${r.d}" class="hit" onclick="${fn}('${id}')"/>` : "") +
+      (r.h && o.tap ? `<path d="${r.d}" class="hit"${r.hw || M.hw ? ` style="stroke-width:${r.hw || M.hw}"` : ""} onclick="${fn}('${id}')"/>` : "") +
       `<path d="${r.d}" class="${cls(id, r)}"${o.tap ? ` onclick="${fn}('${id}')"` : ""}/>`).join("") +
     (M.x || "") + (o.lb && M.lb ? M.lb : "") + `</svg>`;
   return M.zm ? `<div class="zw"><div style="width:${zoomV() * 100}%">${svg}</div></div>` : svg; }

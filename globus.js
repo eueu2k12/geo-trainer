@@ -125,24 +125,24 @@ function glPick(lon, lat, tg) {   // welches Merkmal wurde getroffen?
 }
 
 /* ---------- Darstellung ---------- */
-const GTOG = [["aequator", "Äquator"], ["null", "Nullmeridian"], ["gegen", "180°-Meridian"], ["pole", "Pole"], ["wende", "Wendekreise"], ["polar", "Polarkreise"],
-  ["lat", "Breitenkreise"], ["lon", "Längenkreise"], ["deg", "Gradzahlen"], ["nsh", "Nord-/Südhalbkugel"], ["ewh", "West-/Osthalbkugel"], ["cont", "Kontinente"], ["lb", "Beschriftung"]];
+const GTOG = [["aequator", "Äquator"], ["null", "Nullmeridian"], ["gegen", "180°-Meridian"], ["pole", "Pole"], ["wende", "Wendekreise"], ["polar", "Polarkreise"], ["nsh", "Nord-/Südhalbkugel"], ["ewh", "West-/Osthalbkugel"], ["cont", "Kontinente"], ["lb", "Beschriftung"]];
 const GVIEWS = [["Europa & Afrika", 15, 25], ["Amerika", -75, 15], ["Asien", 95, 25], ["Pazifik", -160, 0], ["Nordpol", 0, 90], ["Südpol", 0, -90]];
-const GDEF = { aequator: 1, null: 1, pole: 1, lat: 1, lon: 1, cont: 1, lb: 1 };
+const GDEF = { aequator: 1, null: 1, pole: 1, cont: 1, lb: 1 };
 function glSvg(v, o) {
   o = o || {}; const T = o.tog || {}, id = k => `${k}`;
   let s = `<svg viewBox="0 0 400 400" class="map gl" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="gdc"><circle cx="${GC}" cy="${GC}" r="${GR}"/></clipPath><radialGradient id="gsh" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1d3a6b" stop-opacity=".28"/></radialGradient></defs>`;
   s += `<circle cx="${GC}" cy="${GC}" r="${GR}" fill="#c6ecff"/><g clip-path="url(#gdc)">`;
   if (T.cont) { Object.values(GL_LAND).forEach(p => { const d = glPoly(p, v); if (d) s += `<path d="${d}" fill="#fefee9" stroke="#1a85b8" stroke-width=".9" stroke-linejoin="round"/>`; }); Object.values(GL_WATER).forEach(p => { const d = glPoly(p, v); if (d) s += `<path d="${d}" fill="#c6ecff" stroke="#1a85b8" stroke-width=".9"/>`; }); }
   const tint = (k, op) => { const d = glHemi(k, v); return d ? `<path d="${d}" fill="${GF[k].c}" fill-opacity="${op}" fill-rule="evenodd"/>` : ""; };
+  if (o.sel && o.sel.keys.length) {
+    const eu = glPoly(GEU, v), ed = glPoly(GL_LAND.eurasien, v), pk = k => glPoly(GL_LAND[k], v);
+    s += `<defs><clipPath id="gce"><path d="${eu}"/></clipPath></defs>`;
+    o.sel.keys.forEach(k => { const d = pk(k); if (!d) return; if (k == "eurasien" && o.sel.name == "Europa") s += `<path d="${d}" clip-path="url(#gce)" fill="#ffd27a" stroke="#e8892b" stroke-width="2.2"/>`; else if (k == "eurasien") { s += `<path d="${d}" fill="#ffd27a" stroke="#e8892b" stroke-width="2.2"/><path d="${d}" clip-path="url(#gce)" fill="#fefee9"/><path d="${d}" clip-path="url(#gce)" fill="none" stroke="#1a85b8" stroke-width=".9"/>`; } else s += `<path d="${d}" fill="#ffd27a" stroke="#e8892b" stroke-width="2.2"/>`; });
+  }
   if (T.nsh) s += tint("nord", .22) + tint("sued", .22);
   if (T.ewh) s += tint("ost", .2) + tint("west", .2);
   if (o.hemi && GF[o.hemi]) { const d = glHemi(o.hemi, v); if (d) s += `<path d="${d}" fill="${o.hemiCol || GF[o.hemi].c}" fill-opacity=".55" fill-rule="evenodd"/>`; }
   if (o.bhemi && GF[o.bhemi]) s += `<path d="${glHemi(o.bhemi, v)}" fill="#e04040" fill-opacity=".5" fill-rule="evenodd"/>`;
-  const thin = []; if (T.lat || o.grid) for (let l = -75; l <= 75; l += 15) thin.push(glLine(glLat(l), v));
-  if (T.lon || o.grid) for (let l = 0; l < 360; l += 15) thin.push(glLine(glLon(l > 180 ? l - 360 : l), v));
-  (o.extra || []).forEach(l => thin.push(glLine(glLat(l), v)));
-  s += `<path d="${[...new Set(thin)].join("")}" fill="none" stroke="#3b4a66" stroke-opacity=".5" stroke-width=".8"/>`;
   const line = (k, w, dash) => { const F = GF[k]; return `<path d="${glLine(F.t == "lat" ? glLat(F.v) : glLon(F.v), v)}" fill="none" stroke="${F.c}" stroke-width="${w}" ${dash ? 'stroke-dasharray="6 4"' : ""} stroke-linecap="round"/>`; };
   if (T.wende) s += line("krebs", 1.8, 1) + line("steinbock", 1.8, 1);
   if (T.polar) s += line("nordpolar", 1.8, 1) + line("suedpolar", 1.8, 1);
@@ -153,7 +153,6 @@ function glSvg(v, o) {
   s += `</g><circle cx="${GC}" cy="${GC}" r="${GR}" fill="url(#gsh)"/><circle cx="${GC}" cy="${GC}" r="${GR}" fill="none" stroke="#5b6b8c" stroke-width="1.5"/>`;
   if (o.hi) s += hl(o.hi, "#ff8a00", 6); if (o.ok) s += hl(o.ok, "#2fb35a", 6); if (o.bad) s += hl(o.bad, "#e04040", 6);
   if (T.pole || o.poles) ["nordpol", "suedpol"].forEach(k => { const F = GF[k], p = glView(v, glVec(F.lon, F.lat)); if (p[2] > 0) { const q = glXY(p); s += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="4.5" fill="#111" stroke="#fff" stroke-width="1.5"/>`; } });
-  if (T.deg) { s += `<g font-family="Arial,sans-serif" font-size="9.5" fill="#222" style="paint-order:stroke;stroke:#fefee9;stroke-width:2.5px;pointer-events:none">`; for (let l = -150; l <= 180; l += 30) { if (l == 0) continue; const p = glView(v, glVec(l, 0)); if (p[2] > .25) { const q = glXY(p); s += `<text x="${f1(q[0])}" y="${f1(q[1] + 11)}" text-anchor="middle">${Math.abs(l)}°${l < 0 ? "W" : l == 180 ? "" : "O"}</text>`; } } for (let l = -60; l <= 60; l += 30) { if (l == 0) continue; const p = glView(v, glVec(0, l)); if (p[2] > .25) { const q = glXY(p); s += `<text x="${f1(q[0] + 4)}" y="${f1(q[1] - 3)}">${Math.abs(l)}°${l < 0 ? "S" : "N"}</text>`; } } s += `</g>`; }
   if (T.lb) s += glLabels(v, T);
   if (o.pt) { const p = glView(v, glVec(o.pt[0], o.pt[1])); if (p[2] > 0) { const q = glXY(p); s += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="5" fill="${o.ptc || "#e04040"}" stroke="#fff" stroke-width="2"/>`; } }
   if (o.tap) s += `<circle cx="${GC}" cy="${GC}" r="${GR}" fill="transparent" style="cursor:pointer" onclick="glClick(event)"/>`;
@@ -179,15 +178,15 @@ const glWrap = l => ((l + 540) % 360) - 180;
 function lernglobus() {
   V.gl = V.gl || { lon: 15, lat: 25 }; V.glt = V.glt || Object.assign({}, GDEF);
   return `<h1>Globus</h1><p class="mu">Dreh den Globus mit dem Finger. Tippe auf eine Stelle, dann siehst du ihre Lage. Mit den Häkchen schaltest du Linien und Flächen ein und aus.</p>
-  <div class="card"><div id="glw" style="touch-action:none;user-select:none;-webkit-user-select:none">${glSvg(V.gl, { tog: V.glt, pt: V.glp })}</div>
+  <div class="card"><div id="glw" style="touch-action:none;user-select:none;-webkit-user-select:none">${glSvg(V.gl, { tog: V.glt, pt: V.glp, sel: V.gsel })}</div>
   <div class="big" id="gli" style="font-size:18px;min-height:56px">${V.gli || "&nbsp;"}</div>
   <div class="gv">${GVIEWS.map((g, i) => `<button onclick="glSet(${i})">${g[0]}</button>`).join("")}</div>
-  <div class="gt">${GTOG.map(([k, n]) => `<label class="chip"><input type="checkbox" ${V.glt[k] ? "checked" : ""} onchange="glTog('${k}')">${n}</label>`).join("")}</div>
+  <div class="gt">${GTOG.map(([k, n]) => `<label class="gopt"><input type="checkbox" ${V.glt[k] ? "checked" : ""} onchange="glTog('${k}')"><span>${n}</span></label>`).join("")}</div>
   <a class="btn" href="#b-globus">Zurück</a></div>`;
 }
-const glDraw = () => { const w = document.getElementById("glw"); if (w) w.innerHTML = glSvg(V.gl, { tog: V.glt, pt: V.glp }); };
+const glDraw = () => { const w = document.getElementById("glw"); if (w) w.innerHTML = glSvg(V.gl, { tog: V.glt, pt: V.glp, sel: V.gsel }); };
 function glTog(k) { V.glt[k] = !V.glt[k]; glDraw(); }
-function glSet(i) { V.gl = { lon: GVIEWS[i][1], lat: GVIEWS[i][2] }; glDraw(); }
+function glSet(i) { V.gsel = null; glRotateTo(GVIEWS[i][1], GVIEWS[i][2]); }
 function glInfo(g) {
   const lon = g[0], lat = g[1], nm = (a, p, n) => Math.round(Math.abs(a)) + "° " + (a >= 0 ? p : n);
   const hs = (lat >= 0 ? "Nordhalbkugel" : "Südhalbkugel") + ", " + (Math.sin(lon * GD) > 0 ? "Osthalbkugel" : "Westhalbkugel");
@@ -198,7 +197,7 @@ function glInfo(g) {
 }
 function glBind() {
   const w = document.getElementById("glw"); if (!w) return; let st = null, raf = 0;
-  w.onpointerdown = e => { st = { x: e.clientX, y: e.clientY, lon: V.gl.lon, lat: V.gl.lat, m: false }; w.setPointerCapture(e.pointerId); };
+  w.onpointerdown = e => { cancelAnimationFrame(glAnim); st = { x: e.clientX, y: e.clientY, lon: V.gl.lon, lat: V.gl.lat, m: false }; w.setPointerCapture(e.pointerId); };
   w.onpointermove = e => {
     if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y; if (Math.hypot(dx, dy) > 5) st.m = true; if (!st.m) return;
     const k = 62 / (GR * (w.clientWidth / 400));
@@ -206,7 +205,7 @@ function glBind() {
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; glDraw(); });
   };
   w.onpointerup = e => {
-    if (st && !st.m) { const sv = w.querySelector("svg"), p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(sv.getScreenCTM().inverse()), g = glInv(V.gl, q.x, q.y); if (g) glInfo(g); }
+    if (st && !st.m) { const sv = w.querySelector("svg"), p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(sv.getScreenCTM().inverse()), g = glInv(V.gl, q.x, q.y); if (g) glSelect(g); }
     st = null;
   };
   w.onpointercancel = () => { st = null; };
@@ -239,7 +238,7 @@ function glGo(kind) {
   start(qs, "Globus");
 }
 function glQuiz(q) {
-  const g = q.gl, ans = Q.sel != null, hemi = k => GF[k] && GF[k].t == "hemi", o = { tog: { cont: 1, lat: 1, lon: 1 }, extra: [23.44, -23.44, 66.56, -66.56], tap: !ans && q.tg != null };
+  const g = q.gl, ans = Q.sel != null, hemi = k => GF[k] && GF[k].t == "hemi", o = { tog: { cont: 1 }, tap: !ans && q.tg != null };
   if (q.hi) { if (hemi(q.hi)) o.hemi = q.hi; else o.hi = q.hi; }
   if (ans && q.tg != null) { if (hemi(q.tg)) { o.hemi = q.tg; o.hemiCol = "#2fb35a"; } else o.ok = q.tg; if (Q.sel == "✗") { if (hemi(Q.tap)) o.bhemi = Q.tap; else o.bad = Q.tap; } if (Q.glpt) { o.pt = Q.glpt; o.ptc = Q.sel == "✗" ? "#e04040" : "#2fb35a"; } }
   return `<div>${glSvg(g.view, o)}</div>`;
@@ -249,4 +248,57 @@ function glClick(e) {
   const sv = e.currentTarget.ownerSVGElement, p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
   const m = p.matrixTransform(sv.getScreenCTM().inverse()), g = glInv(q.gl.view, m.x, m.y); if (!g) return;
   Q.glpt = g; tapMap(glPick(g[0], g[1], q.tg));
+}
+
+/* ---------- Kontinente und Ozeane antippen, sanfte Drehung ---------- */
+const GKONT = { afrika: "Afrika", madagaskar: "Afrika", namerika: "Nordamerika", kuba: "Nordamerika", hispaniola: "Nordamerika", neufundland: "Nordamerika", baffin: "Nordamerika", grönland: "Nordamerika",
+  samerika: "Südamerika", australien: "Australien", tasmanien: "Australien", neuguinea: "Australien", nz_nord: "Australien", nz_sued: "Australien", antarktis: "Antarktis",
+  grossbritannien: "Europa", irland: "Europa", island: "Europa", sizilien: "Europa", sardinien: "Europa", honshu: "Asien", hokkaido: "Asien", kyushu: "Asien", sumatra: "Asien", java: "Asien",
+  borneo: "Asien", sulawesi: "Asien", luzon: "Asien", mindanao: "Asien", srilanka: "Asien", taiwan: "Asien", sachalin: "Asien", eurasien: "Eurasien" };
+const GCAP = { afrika: [20, 5, 52], eurasien: [85, 48, 80], namerika: [-100, 48, 55], samerika: [-60, -15, 46], australien: [134, -25, 28], antarktis: [0, -90, 36], grönland: [-40, 73, 24] };
+const GFOCUS = { Afrika: [20, 5], Europa: [15, 50], Asien: [90, 38], Nordamerika: [-100, 45], Südamerika: [-60, -15], Australien: [134, -25], Antarktis: [0, -75],
+  "Pazifischer Ozean": [-160, 0], "Atlantischer Ozean": [-30, 5], "Indischer Ozean": [80, -15], "Arktischer Ozean": [0, 80], "Südlicher Ozean": [0, -70] };
+const GEU = [-30, 35, 25, 35, 25, 41, 41, 41, 48, 43, 50, 47, 60, 50, 60, 82, -30, 82];   // grobe Grenze Europa/Asien
+function glDens(flat) {
+  const out = [], n = flat.length / 2;
+  for (let i = 0; i < n; i++) {
+    const a = glVec(flat[2 * i], flat[2 * i + 1]), j = (i + 1) % n, b = glVec(flat[2 * j], flat[2 * j + 1]);
+    const ang = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), k = Math.max(1, Math.ceil(ang / (3 * GD)));
+    for (let s = 0; s < k; s++) { const t = s / k, m = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])], L = Math.hypot(...m); out.push(m.map(c => c / L)); }
+  }
+  return out;
+}
+function glInside(flat, lon, lat) {   // Punkt im Polygon auf der Kugel (Umlaufzahl um den Punkt)
+  const p = glVec(lon, lat), nrt = [-Math.sin(lat * GD) * Math.sin(lon * GD), Math.cos(lat * GD), -Math.sin(lat * GD) * Math.cos(lon * GD)], est = [Math.cos(lon * GD), 0, -Math.sin(lon * GD)];
+  let sum = 0, prev = null;
+  glDens(flat).forEach(v => { const x = v[0] * est[0] + v[1] * est[1] + v[2] * est[2], y = v[0] * nrt[0] + v[1] * nrt[1] + v[2] * nrt[2], a = Math.atan2(x, y); if (prev !== null) { let d = a - prev; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; sum += d; } prev = a; });
+  return Math.abs(sum) > Math.PI;
+}
+function glWhere(lon, lat) {
+  for (const k of Object.keys(GL_LAND)) {
+    const f = GL_LAND[k], c = GCAP[k] || [f[0], f[1], 16], cv = glVec(c[0], c[1]), pv = glVec(lon, lat);
+    if (Math.acos(Math.max(-1, Math.min(1, cv[0] * pv[0] + cv[1] * pv[1] + cv[2] * pv[2]))) / GD > c[2]) continue;
+    if (k == "antarktis" && lat > -58) continue;
+    if (glInside(f, lon, lat)) {
+      let n = GKONT[k];
+      if (n == "Eurasien") n = glInside(GEU, lon, lat) ? "Europa" : "Asien";
+      const keys = Object.keys(GL_LAND).filter(q => GKONT[q] == n || (n == "Europa" && q == "eurasien") || (n == "Asien" && q == "eurasien"));
+      return { name: n, kind: "Kontinent", keys, focus: GFOCUS[n] };
+    }
+  }
+  const o = lat > 66.5 ? "Arktischer Ozean" : lat < -60 ? "Südlicher Ozean" : lon > -70 && lon <= 20 ? "Atlantischer Ozean" : lon > 20 && lon <= 120 ? "Indischer Ozean" : "Pazifischer Ozean";
+  return { name: o, kind: "Ozean", keys: [], focus: GFOCUS[o] };
+}
+let glAnim = 0;
+function glRotateTo(lon, lat, ms) {
+  cancelAnimationFrame(glAnim); const s = { lon: V.gl.lon, lat: V.gl.lat }, dl = glWrap(lon - s.lon), t0 = performance.now(); ms = ms || 1100;
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; V.gl = { lon: glWrap(s.lon + dl * e), lat: s.lat + (lat - s.lat) * e }; glDraw(); if (k < 1) glAnim = requestAnimationFrame(step); };
+  glAnim = requestAnimationFrame(step);
+}
+function glSelect(g) {
+  const sel = glWhere(g[0], g[1]); V.gsel = sel;
+  const nm = (a, p, n) => Math.round(Math.abs(a)) + "° " + (a >= 0 ? p : n);
+  V.glp = null; V.gli = `<b>${sel.name}</b> <small>(${sel.kind})</small><br><small>${nm(g[1], "N", "S")}, ${nm(g[0], "O", "W")} · ${g[1] >= 0 ? "Nordhalbkugel" : "Südhalbkugel"}, ${Math.sin(g[0] * GD) > 0 ? "Osthalbkugel" : "Westhalbkugel"}</small>`;
+  const e = document.getElementById("gli"); if (e) e.innerHTML = V.gli;
+  glRotateTo(sel.focus[0], sel.focus[1]);
 }

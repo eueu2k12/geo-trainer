@@ -1,8 +1,8 @@
 // Service Worker: legt die App im Gerät ab, damit sie auch ohne Internet startet.
-// Bei jedem Start mit Internet wird im Hintergrund die neueste Version geholt.
+// Mit Internet wird immer zuerst die neueste Version geladen, ohne Internet die gespeicherte.
 // WICHTIG: Bei jedem Update den Namen V hochzählen (v1 -> v2 ...), damit alte Dateien ersetzt werden.
-const V = "geografie-v5";
-const FILES = ["./", "./index.html", "./app.js", "./content.js", "./maps.js", "./maps-sn.js", "./maps-de.js", "./globus.js", "./manifest.webmanifest",
+const V = "geografie-v8";
+const FILES = ["./", "./index.html", "./app.js", "./content.js", "./maps.js", "./maps-sn.js", "./maps-de.js", "./maps-kueste.js", "./globus.js", "./manifest.webmanifest",
                "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -23,13 +23,14 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  // Erst das Netz (damit Updates sofort erscheinen), nach 4 Sekunden oder ohne Internet der Zwischenspeicher.
   e.respondWith(
     caches.open(V).then(async c => {
-      const hit = await c.match(e.request, { ignoreSearch: true });
       const net = fetch(e.request.url, { cache: "no-cache" })
-        .then(r => { if (r && r.ok) c.put(e.request, r.clone()); return r; })
-        .catch(() => null);
-      return hit || (await net) || c.match("./index.html");
+        .then(r => { if (r && r.ok) c.put(e.request, r.clone()); return r; });
+      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("t")), 4000));
+      try { return await Promise.race([net, timeout]); }
+      catch (err) { return (await c.match(e.request, { ignoreSearch: true })) || (await net.catch(() => null)) || c.match("./index.html"); }
     })
   );
 });
