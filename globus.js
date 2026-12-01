@@ -54,7 +54,9 @@ const GF = {   // Merkmale des Gradnetzes
   nord: { n: "Nordhalbkugel", t: "hemi", lat: 90, lon: 0, c: "#ff8c3c" },
   sued: { n: "Südhalbkugel", t: "hemi", lat: -90, lon: 0, c: "#3c82ff" },
   ost: { n: "Osthalbkugel", t: "hemi", lat: 0, lon: 90, c: "#2fb35a" },
-  west: { n: "Westhalbkugel", t: "hemi", lat: 0, lon: -90, c: "#c03cc8" }
+  west: { n: "Westhalbkugel", t: "hemi", lat: 0, lon: -90, c: "#c03cc8" },
+  afrika: { n: "Afrika", t: "kont" }, europa: { n: "Europa", t: "kont" }, asien: { n: "Asien", t: "kont" }, namerika: { n: "Nordamerika", t: "kont" },
+  samerika: { n: "Südamerika", t: "kont" }, australien: { n: "Australien", t: "kont" }, antarktis: { n: "Antarktis", t: "kont" }
 };
 const glVec = (lon, lat) => { const p = lat * GD, l = lon * GD, c = Math.cos(p); return [c * Math.sin(l), Math.sin(p), c * Math.cos(l)]; };
 function glView(v, w) {   // Weltvektor -> Bildschirmvektor (z zeigt zum Betrachter)
@@ -115,7 +117,8 @@ function glDist(id, lon, lat) {
 }
 const glHemiOk = (id, lon, lat) => id == "nord" ? lat > 0 : id == "sued" ? lat < 0 : id == "ost" ? Math.sin(lon * GD) > 0 : Math.sin(lon * GD) < 0;
 function glPick(lon, lat, tg) {   // welches Merkmal wurde getroffen?
-  const TOL = 4.5, lines = Object.keys(GF).filter(k => GF[k].t != "hemi"), T = GF[tg];
+  const TOL = 4.5, lines = Object.keys(GF).filter(k => ["lat", "lon", "pt"].includes(GF[k].t)), T = GF[tg];
+  if (T.t == "kont") { const w = glWhere(lon, lat); if (w.kind != "Kontinent") return "ozean"; if (w.name == T.n) return tg; return Object.keys(GF).find(k => GF[k].t == "kont" && GF[k].n == w.name) || "ozean"; }
   if (T.t != "hemi") { if (glDist(tg, lon, lat) <= TOL) return tg; }
   let best = null, bd = TOL; lines.forEach(k => { if (k == tg) return; const d = glDist(k, lon, lat); if (d < bd) { bd = d; best = k; } });
   if (T.t != "hemi") return best || (lat >= 0 ? "nord" : "sued");
@@ -134,11 +137,15 @@ function glSvg(v, o) {
   s += `<circle cx="${GC}" cy="${GC}" r="${GR}" fill="#c6ecff"/><g clip-path="url(#gdc)">`;
   if (T.cont) { Object.values(GL_LAND).forEach(p => { const d = glPoly(p, v); if (d) s += `<path d="${d}" fill="#fefee9" stroke="#1a85b8" stroke-width=".9" stroke-linejoin="round"/>`; }); Object.values(GL_WATER).forEach(p => { const d = glPoly(p, v); if (d) s += `<path d="${d}" fill="#c6ecff" stroke="#1a85b8" stroke-width=".9"/>`; }); }
   const tint = (k, op) => { const d = glHemi(k, v); return d ? `<path d="${d}" fill="${GF[k].c}" fill-opacity="${op}" fill-rule="evenodd"/>` : ""; };
-  if (o.sel && o.sel.keys.length) {
-    const eu = glPoly(GEU, v), ed = glPoly(GL_LAND.eurasien, v), pk = k => glPoly(GL_LAND[k], v);
-    s += `<defs><clipPath id="gce"><path d="${eu}"/></clipPath></defs>`;
-    o.sel.keys.forEach(k => { const d = pk(k); if (!d) return; if (k == "eurasien" && o.sel.name == "Europa") s += `<path d="${d}" clip-path="url(#gce)" fill="#ffd27a" stroke="#e8892b" stroke-width="2.2"/>`; else if (k == "eurasien") { s += `<path d="${d}" fill="#ffd27a" stroke="#e8892b" stroke-width="2.2"/><path d="${d}" clip-path="url(#gce)" fill="#fefee9"/><path d="${d}" clip-path="url(#gce)" fill="none" stroke="#1a85b8" stroke-width=".9"/>`; } else s += `<path d="${d}" fill="#ffd27a" stroke="#e8892b" stroke-width="2.2"/>`; });
-  }
+  const sels = (o.sels || (o.sel ? [o.sel] : [])).filter(q => q && q.keys && q.keys.length);
+  if (sels.length) s += `<defs><clipPath id="gce"><path d="${glPoly(GEU, v)}"/></clipPath></defs>`;
+  sels.forEach(q => {
+    const fi = q.fill || "#ffd27a", st = q.stroke || "#e8892b";
+    q.keys.forEach(k => { const d = glPoly(GL_LAND[k], v); if (!d) return;
+      if (k == "eurasien" && q.name == "Europa") s += `<path d="${d}" clip-path="url(#gce)" fill="${fi}" stroke="${st}" stroke-width="2.2"/>`;
+      else if (k == "eurasien") s += `<path d="${d}" fill="${fi}" stroke="${st}" stroke-width="2.2"/><path d="${d}" clip-path="url(#gce)" fill="#fefee9"/><path d="${d}" clip-path="url(#gce)" fill="none" stroke="#1a85b8" stroke-width=".9"/>`;
+      else s += `<path d="${d}" fill="${fi}" stroke="${st}" stroke-width="2.2"/>`; });
+  });
   if (T.nsh) s += tint("nord", .22) + tint("sued", .22);
   if (T.ewh) s += tint("ost", .2) + tint("west", .2);
   if (o.hemi && GF[o.hemi]) { const d = glHemi(o.hemi, v); if (d) s += `<path d="${d}" fill="${o.hemiCol || GF[o.hemi].c}" fill-opacity=".55" fill-rule="evenodd"/>`; }
@@ -149,7 +156,7 @@ function glSvg(v, o) {
   if (T.aequator) s += line("aequator", 2.6);
   if (T.null) s += line("null", 2.6);
   if (T.gegen) s += line("gegen", 2.4);
-  const hl = (k, col, w) => { const F = GF[k]; if (F.t == "pt") { const p = glView(v, glVec(F.lon, F.lat)); if (p[2] <= 0) return ""; const q = glXY(p); return `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="9" fill="none" stroke="${col}" stroke-width="4"/>`; } if (F.t == "hemi") return ""; return `<path d="${glLine(F.t == "lat" ? glLat(F.v) : glLon(F.v), v)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity=".85" stroke-linecap="round"/>`; };
+  const hl = (k, col, w) => { const F = GF[k]; if (F.t == "pt") { const p = glView(v, glVec(F.lon, F.lat)); if (p[2] <= 0) return ""; const q = glXY(p); return `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="9" fill="none" stroke="${col}" stroke-width="4"/>`; } if (F.t == "hemi" || F.t == "kont") return ""; return `<path d="${glLine(F.t == "lat" ? glLat(F.v) : glLon(F.v), v)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity=".85" stroke-linecap="round"/>`; };
   s += `</g><circle cx="${GC}" cy="${GC}" r="${GR}" fill="url(#gsh)"/><circle cx="${GC}" cy="${GC}" r="${GR}" fill="none" stroke="#5b6b8c" stroke-width="1.5"/>`;
   if (o.hi) s += hl(o.hi, "#ff8a00", 6); if (o.ok) s += hl(o.ok, "#2fb35a", 6); if (o.bad) s += hl(o.bad, "#e04040", 6);
   if (T.pole || o.poles) ["nordpol", "suedpol"].forEach(k => { const F = GF[k], p = glView(v, glVec(F.lon, F.lat)); if (p[2] > 0) { const q = glXY(p); s += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="4.5" fill="#111" stroke="#fff" stroke-width="1.5"/>`; } });
@@ -190,7 +197,7 @@ function glSet(i) { V.gsel = null; glRotateTo(GVIEWS[i][1], GVIEWS[i][2]); }
 function glInfo(g) {
   const lon = g[0], lat = g[1], nm = (a, p, n) => Math.round(Math.abs(a)) + "° " + (a >= 0 ? p : n);
   const hs = (lat >= 0 ? "Nordhalbkugel" : "Südhalbkugel") + ", " + (Math.sin(lon * GD) > 0 ? "Osthalbkugel" : "Westhalbkugel");
-  let near = ""; const k = Object.keys(GF).filter(x => GF[x].t != "hemi").map(x => [x, glDist(x, lon, lat)]).sort((a, b) => a[1] - b[1])[0];
+  let near = ""; const k = Object.keys(GF).filter(x => ["lat", "lon", "pt"].includes(GF[x].t)).map(x => [x, glDist(x, lon, lat)]).sort((a, b) => a[1] - b[1])[0];
   if (k && k[1] < 4.5) near = `<br><small>Nah bei: ${GF[k[0]].n}</small>`;
   V.glp = g; V.gli = `${nm(lat, "N", "S")}, ${nm(lon, "O", "W")}<br><small>${hs}</small>${near}`;
   const e = document.getElementById("gli"); if (e) e.innerHTML = V.gli; glDraw();
@@ -211,7 +218,7 @@ function glBind() {
   w.onpointercancel = () => { st = null; };
 }
 /* Übungen */
-const GGRP = { lin: ["aequator", "null", "gegen", "krebs", "steinbock", "nordpolar", "suedpolar"], pol: ["nordpol", "suedpol"], hem: ["nord", "sued", "ost", "west"] };
+const GGRP = { lin: ["aequator", "null", "gegen", "krebs", "steinbock", "nordpolar", "suedpolar"], pol: ["nordpol", "suedpol"], hem: ["nord", "sued", "ost", "west"], kon: ["afrika", "europa", "asien", "namerika", "samerika", "australien", "antarktis"] };
 function glViewFor(id) {
   const r = a => a[Math.floor(Math.random() * a.length)], j = r([-1, 1]) * (Math.random() * 25);
   switch (id) {
@@ -224,6 +231,8 @@ function glViewFor(id) {
     case "nordpolar": return { lon: r([-90, 0, 60, 120]), lat: 58 };
     case "suedpolar": return { lon: r([-90, 0, 60, 120]), lat: -58 };
     case "ost": case "west": return { lon: j, lat: j };
+    case "afrika": case "europa": case "asien": case "namerika": case "samerika": case "australien": { const f = GFOCUS[GF[id].n]; return { lon: glWrap(f[0] + j), lat: f[1] + j / 3 }; }
+    case "antarktis": return { lon: r([-120, -60, 0, 60, 120, 180]), lat: -58 };
     default: return { lon: r([-90, 0, 60, 120, 180]), lat: 22 };
   }
 }
@@ -237,10 +246,15 @@ function glGo(kind) {
   });
   start(qs, "Globus");
 }
+function glKont(n) { return { name: n, keys: Object.keys(GL_LAND).filter(q => GKONT[q] == n || (q == "eurasien" && (n == "Europa" || n == "Asien"))) }; }
 function glQuiz(q) {
-  const g = q.gl, ans = Q.sel != null, hemi = k => GF[k] && GF[k].t == "hemi", o = { tog: { cont: 1 }, tap: !ans && q.tg != null };
-  if (q.hi) { if (hemi(q.hi)) o.hemi = q.hi; else o.hi = q.hi; }
-  if (ans && q.tg != null) { if (hemi(q.tg)) { o.hemi = q.tg; o.hemiCol = "#2fb35a"; } else o.ok = q.tg; if (Q.sel == "✗") { if (hemi(Q.tap)) o.bhemi = Q.tap; else o.bad = Q.tap; } if (Q.glpt) { o.pt = Q.glpt; o.ptc = Q.sel == "✗" ? "#e04040" : "#2fb35a"; } }
+  const g = q.gl, ans = Q.sel != null, kind = k => GF[k] && GF[k].t, o = { tog: { cont: 1 }, tap: !ans && q.tg != null };
+  if (q.hi) { if (kind(q.hi) == "hemi") o.hemi = q.hi; else if (kind(q.hi) == "kont") o.sels = [glKont(GF[q.hi].n)]; else o.hi = q.hi; }
+  if (ans && q.tg != null) {
+    if (kind(q.tg) == "kont") { o.sels = [Object.assign(glKont(GF[q.tg].n), { fill: "#9be7a8", stroke: "#2fb35a" })]; if (Q.sel == "✗" && kind(Q.tap) == "kont") o.sels.push(Object.assign(glKont(GF[Q.tap].n), { fill: "#f5a3a3", stroke: "#e04040" })); }
+    else { if (kind(q.tg) == "hemi") { o.hemi = q.tg; o.hemiCol = "#2fb35a"; } else o.ok = q.tg; if (Q.sel == "✗" && GF[Q.tap]) { if (kind(Q.tap) == "hemi") o.bhemi = Q.tap; else if (kind(Q.tap) != "kont") o.bad = Q.tap; } }
+    if (Q.glpt) { o.pt = Q.glpt; o.ptc = Q.sel == "✗" ? "#e04040" : "#2fb35a"; }
+  }
   return `<div>${glSvg(g.view, o)}</div>`;
 }
 function glClick(e) {
