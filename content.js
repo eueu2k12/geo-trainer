@@ -193,3 +193,6 @@ CONTENT.quiz.push(
   );
   CONTENT.terms.push(...L("globus", "Gradnetz", "Welcher Breitenkreis liegt bei 90° Nord?=Nordpol\nWie heißt der Breitenkreis bei 23,5° Nord?=Wendekreis des Krebses\nWie heißt der Breitenkreis bei 23,5° Süd?=Wendekreis des Steinbocks\nWie heißt der Kreis bei etwa 66,5° Nord?=Nördlicher Polarkreis\nWie heißt der Meridian bei 180°?=Gegenmeridian|180°-Meridian\nHalbkugel östlich des Nullmeridians=Osthalbkugel\nHalbkugel westlich des Nullmeridians=Westhalbkugel"));
 })();
+
+/* Auszeichnungen für das Fortschritts-Diagramm (Geografie) */
+FD.cfg.awards = [[100, "Anfänger", "🌱"], [500, "Entdecker", "🧭"], [1000, "Landkarten-Held", "🗺️"], [5000, "Weltenbummler", "🌍"], [10000, "Experte", "🏆"]];
