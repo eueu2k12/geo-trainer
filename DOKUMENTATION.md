@@ -1,4 +1,4 @@
-# Geografie-Lern-App – Dokumentation (Version 0.2615)
+# Geografie-Lern-App – Dokumentation (Version 0.2616)
 
 Webbasierte Lern-App für Geografie, Klasse 5 (Gymnasium, Sachsen). Läuft im Browser auf Windows, iPad und iPhone, speichert den Lernstand nur auf dem Gerät. Grundgerüst stammt aus der Englisch-App.
 
@@ -9,6 +9,7 @@ Webbasierte Lern-App für Geografie, Klasse 5 (Gymnasium, Sachsen). Läuft im Br
 | `app.js` | Programm: Seiten, Übungen, Karten, Statistik |
 | `content.js` | Begriffe, Quizfragen, Lückentexte, Hauptstädte, Auszeichnungen |
 | `maps.js` | Karten: Deutschland (16 Länder), Europa, Nord-/Ostsee (alt), Welt |
+| `maps-wk.js` | Weltkarte: Kontinentflächen nach Koordinaten (überschreibt die Flächen aus `maps.js`) |
 | `maps-sn.js` | Sachsen-Karte (Städte, Flüsse, Erzgebirge, Fichtelberg, Nachbarn) |
 | `maps-de.js` | Deutschland: Flüsse, Gebirge, Seen, Beschriftung |
 | `maps-kueste.js` | Nordseeküste und Ostseeküste (ersetzen die alten Karten) |
