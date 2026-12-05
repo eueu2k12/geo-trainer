@@ -1,8 +1,8 @@
 // Service Worker: legt die App im Gerät ab, damit sie auch ohne Internet startet.
 // Mit Internet wird immer zuerst die neueste Version geladen, ohne Internet die gespeicherte.
 // WICHTIG: Bei jedem Update den Namen V hochzählen (v1 -> v2 ...), damit alte Dateien ersetzt werden.
-const V = "geografie-v15";
-const FILES = ["./", "./index.html", "./app.js", "./content.js", "./maps.js", "./maps-sn.js", "./maps-wk.js", "./maps-de.js", "./maps-kueste.js", "./maps-nb.js", "./fortschritt-diagramm.js", "./fortschritt-diagramm.css", "./globus.js", "./manifest.webmanifest",
+const V = "geografie-v17";
+const FILES = ["./", "./index.html", "./app.js", "./content.js", "./maps.js", "./maps-sn.js", "./maps-wk.js", "./maps-eu.js", "./maps-de.js", "./maps-kueste.js", "./maps-nb.js", "./fortschritt-diagramm.js", "./fortschritt-diagramm.css", "./globus.js", "./manifest.webmanifest",
                "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
