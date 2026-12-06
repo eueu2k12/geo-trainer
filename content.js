@@ -3,7 +3,7 @@
 const L = (u, s, txt) => txt.split("\n").filter(Boolean).map(l => { const [q, a, e] = l.split("="); return { u, s, q, a, e: e || "" }; });
 const CAP = (u, s, pre, txt) => txt.split(";").map(p => { const [q, a] = p.split("="); return { u, s, q: pre + q, a }; });
 window.CONTENT = {
-  app: { title: "Geografie", child: "Mia", line: "Klasse 5 · Geografie", version: "Version 0.2618", copyright: "Copyright by Patrick Uhle", storageKey: "geografie", speechLang: "de-DE" },
+  app: { title: "Geografie", child: "Mia", line: "Klasse 5 · Geografie", version: "Version 0.2619", copyright: "Copyright by Patrick Uhle", storageKey: "geografie", speechLang: "de-DE" },
   units: [
     { id: "karte", name: "Kartenlesen", icon: "🧭" }, { id: "sachsen", name: "Sachsen", icon: "🏰" }, { id: "de", name: "Deutschland", icon: "🇩🇪" },
     { id: "land", name: "Großlandschaften", icon: "⛰️" }, { id: "meer", name: "Nord- und Ostsee", icon: "🌊" }, { id: "eu", name: "Europa", icon: "🇪🇺" },
@@ -22,9 +22,11 @@ window.CONTENT = {
     L("de", "Nachbarländer", "Land nördlich von Deutschland=Dänemark\nLand östlich von Deutschland (Warschau)=Polen\nLand südöstlich von Deutschland (Prag)=Tschechien\nLand südlich von Deutschland (Wien)=Österreich\nLand südlich von Deutschland (Bern)=Schweiz\nLand westlich von Deutschland (Paris)=Frankreich\nLand westlich von Deutschland (Amsterdam)=Niederlande\nLand westlich von Deutschland (Brüssel)=Belgien\nLand westlich von Deutschland (Luxemburg)=Luxemburg|Luxemburg"),
     L("land", "Großlandschaften", "Wie heißt die Großlandschaft im Norden Deutschlands?=Norddeutsches Tiefland\nWie heißt die Großlandschaft in der Mitte Deutschlands?=Mittelgebirge|Mittelgebirgsland\nWie heißt die Landschaft zwischen Donau und Alpen?=Alpenvorland\nWie heißt das höchste Gebirge im Süden?=Alpen"),
     L("meer", "Meere und Inseln", "Welches Meer liegt im Norden Deutschlands im Westen?=Nordsee\nWelches Meer liegt im Nordosten Deutschlands?=Ostsee\nGrößte deutsche Insel=Rügen\nWelche Insel liegt in der Nordsee (Nordfriesland)?=Sylt\nWelche Ostsee-Insel liegt bei Polen?=Usedom\nWas verbindet Nordsee und Ostsee?=Nord-Ostsee-Kanal\nWie heißt der Wechsel von Ebbe und Flut?=Gezeiten"),
-    CAP("eu", "Hauptstädte Westeuropa", "Hauptstadt von ", "Frankreich=Paris;Spanien=Madrid;Portugal=Lissabon;Großbritannien=London;Irland=Dublin;Belgien=Brüssel;Niederlande=Amsterdam;Luxemburg=Luxemburg;Österreich=Wien;Schweiz=Bern"),
-    CAP("eu", "Hauptstädte Südeuropa", "Hauptstadt von ", "Kosovo=Pristina;Zypern=Nikosia"),
-    CAP("eu", "Hauptstädte Osteuropa", "Hauptstadt von ", "Polen=Warschau;Tschechien=Prag;Slowakei=Bratislava;Ungarn=Budapest;Rumänien=Bukarest;Bulgarien=Sofia;Ukraine=Kiew;Litauen=Vilnius;Lettland=Riga;Estland=Tallinn"),
+    CAP("eu", "Hauptstädte Westeuropa", "Hauptstadt von ", "Frankreich=Paris;Spanien=Madrid;Portugal=Lissabon;Großbritannien=London;Irland=Dublin;Belgien=Brüssel;Niederlande=Amsterdam;Luxemburg=Luxemburg;Österreich=Wien;Schweiz=Bern;Deutschland=Berlin"),
+    CAP("eu", "Hauptstädte Nordeuropa", "Hauptstadt von ", "Island=Reykjavik|Reykjavík;Norwegen=Oslo;Schweden=Stockholm;Finnland=Helsinki;Dänemark=Kopenhagen"),
+    CAP("eu", "Hauptstädte Südeuropa", "Hauptstadt von ", "Italien=Rom;Griechenland=Athen;Zypern=Nikosia|Lefkosia"),
+    CAP("eu", "Hauptstädte Südosteuropa", "Hauptstadt von ", "Slowenien=Ljubljana;Kroatien=Zagreb;Bosnien und Herzegowina=Sarajevo|Sarajewo;Serbien=Belgrad;Montenegro=Podgorica;Kosovo=Pristina|Priština;Albanien=Tirana;Nordmazedonien=Skopje;Türkei=Ankara"),
+    CAP("eu", "Hauptstädte Osteuropa", "Hauptstadt von ", "Polen=Warschau;Tschechien=Prag;Slowakei=Bratislava;Ungarn=Budapest;Rumänien=Bukarest;Bulgarien=Sofia;Ukraine=Kiew;Litauen=Vilnius;Lettland=Riga;Estland=Tallinn;Belarus=Minsk;Moldau=Chisinau|Chișinău|Kischinau;Russland=Moskau"),
     L("eu", "Flüsse Europas", "Längster Fluss Europas=Wolga\nFluss durch Paris=Seine\nFluss durch London=Themse\nFluss durch Wien und Budapest=Donau"),
     L("kont", "Kontinente", "Wie viele Kontinente gibt es?=7\nGrößter Kontinent=Asien\nKontinent, auf dem Deutschland liegt=Europa\nKontinent am Südpol=Antarktis"),
     L("kont", "Ozeane", "Größter Ozean=Pazifik|Pazifischer Ozean\nOzean zwischen Europa und Amerika=Atlantik|Atlantischer Ozean\nOzean vor Indien=Indischer Ozean"),
@@ -110,7 +112,7 @@ CONTENT.quiz.push(
   { u: "kont", s: "Ozeane", topic: "Ozeane", q: "Welcher Ozean liegt zwischen Afrika und Australien?", a: "Indischer Ozean", wrong: ["Atlantischer Ozean", "Pazifischer Ozean", "Arktischer Ozean"], e: "" }
 );
 
-/* ---------- Sachsen: Erweiterung (Version 0.2618) ---------- */
+/* ---------- Sachsen: Erweiterung (Version 0.2619) ---------- */
 (function () {
   const Q = (s, topic, q, a, wrong, e) => ({ u: "sachsen", s, topic, q, a, wrong, e: e || "" });
   const T1 = "Sachsen: Städte", T2 = "Sachsen: Flüsse und Berge", T3 = "Sachsen: Nachbarn";

@@ -1,4 +1,4 @@
-# Geografie-Lern-App – Dokumentation (Version 0.2618)
+# Geografie-Lern-App – Dokumentation (Version 0.2619)
 
 Webbasierte Lern-App für Geografie, Klasse 5 (Gymnasium, Sachsen). Läuft im Browser auf Windows, iPad und iPhone, speichert den Lernstand nur auf dem Gerät. Grundgerüst stammt aus der Englisch-App.
 
