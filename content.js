@@ -3,7 +3,7 @@
 const L = (u, s, txt) => txt.split("\n").filter(Boolean).map(l => { const [q, a, e] = l.split("="); return { u, s, q, a, e: e || "" }; });
 const CAP = (u, s, pre, txt) => txt.split(";").map(p => { const [q, a] = p.split("="); return { u, s, q: pre + q, a }; });
 window.CONTENT = {
-  app: { title: "Geografie", child: "Mia", line: "Klasse 5 · Geografie", version: "Version 0.2619", copyright: "Copyright by Patrick Uhle", storageKey: "geografie", speechLang: "de-DE" },
+  app: { title: "Geografie", child: "Mia", line: "Klasse 5 · Geografie", version: "Version 0.2622", copyright: "Copyright by Patrick Uhle", storageKey: "geografie", speechLang: "de-DE" },
   units: [
     { id: "karte", name: "Kartenlesen", icon: "🧭" }, { id: "sachsen", name: "Sachsen", icon: "🏰" }, { id: "de", name: "Deutschland", icon: "🇩🇪" },
     { id: "land", name: "Großlandschaften", icon: "⛰️" }, { id: "meer", name: "Nord- und Ostsee", icon: "🌊" }, { id: "eu", name: "Europa", icon: "🇪🇺" },
@@ -16,12 +16,12 @@ window.CONTENT = {
     L("sachsen", "Flüsse und Berge", "Welcher große Fluss fließt durch Dresden?=Elbe\nHöchster Berg Sachsens=Fichtelberg\nGebirge an der Grenze zu Tschechien=Erzgebirge\nGebirge bei Bad Schandau=Elbsandsteingebirge"),
     L("sachsen", "Nachbarn", "Sachsen grenzt an Polen und welches weitere Land?=Tschechien\nWelches Bundesland liegt westlich von Sachsen (Erfurt)?=Thüringen"),
     CAP("de", "Hauptstädte", "Hauptstadt von ", "Baden-Württemberg=Stuttgart;Bayern=München;Brandenburg=Potsdam;Hessen=Wiesbaden;Mecklenburg-Vorpommern=Schwerin;Niedersachsen=Hannover;Nordrhein-Westfalen=Düsseldorf;Rheinland-Pfalz=Mainz;Saarland=Saarbrücken;Sachsen=Dresden;Sachsen-Anhalt=Magdeburg;Schleswig-Holstein=Kiel;Thüringen=Erfurt"),
-    L("de", "Hauptstadt", "Hauptstadt von Deutschland=Berlin\nWie viele Bundesländer hat Deutschland?=16\nWelche drei Bundesländer sind Stadtstaaten?=Berlin, Hamburg, Bremen"),
+    L("de", "Hauptstädte", "Hauptstadt von Deutschland=Berlin\nWie viele Bundesländer hat Deutschland?=16\nWelche drei Bundesländer sind Stadtstaaten?=Berlin, Hamburg, Bremen"),
     L("de", "Flüsse", "Welcher Fluss fließt durch Köln?=Rhein\nWelcher Fluss fließt durch Hamburg?=Elbe\nWelcher Fluss fließt durch Frankfurt am Main?=Main\nWelcher Fluss fließt durch Berlin?=Spree\nWelcher Fluss bildet mit der Neiße die Grenze zu Polen?=Oder\nWelcher Fluss mündet ins Schwarze Meer?=Donau\nWelcher Fluss fließt durch Bremen?=Weser"),
     L("de", "Gebirge und Seen", "Höchster Berg Deutschlands=Zugspitze\nHöchster Berg im Harz=Brocken\nHöchster Berg im Schwarzwald=Feldberg\nGrößter See Deutschlands, der ganz in Deutschland liegt=Müritz\nGrößter See an der Grenze zu Österreich und der Schweiz=Bodensee\nSee in Bayern, das „Bayerische Meer“=Chiemsee"),
     L("de", "Nachbarländer", "Land nördlich von Deutschland=Dänemark\nLand östlich von Deutschland (Warschau)=Polen\nLand südöstlich von Deutschland (Prag)=Tschechien\nLand südlich von Deutschland (Wien)=Österreich\nLand südlich von Deutschland (Bern)=Schweiz\nLand westlich von Deutschland (Paris)=Frankreich\nLand westlich von Deutschland (Amsterdam)=Niederlande\nLand westlich von Deutschland (Brüssel)=Belgien\nLand westlich von Deutschland (Luxemburg)=Luxemburg|Luxemburg"),
     L("land", "Großlandschaften", "Wie heißt die Großlandschaft im Norden Deutschlands?=Norddeutsches Tiefland\nWie heißt die Großlandschaft in der Mitte Deutschlands?=Mittelgebirge|Mittelgebirgsland\nWie heißt die Landschaft zwischen Donau und Alpen?=Alpenvorland\nWie heißt das höchste Gebirge im Süden?=Alpen"),
-    L("meer", "Meere und Inseln", "Welches Meer liegt im Norden Deutschlands im Westen?=Nordsee\nWelches Meer liegt im Nordosten Deutschlands?=Ostsee\nGrößte deutsche Insel=Rügen\nWelche Insel liegt in der Nordsee (Nordfriesland)?=Sylt\nWelche Ostsee-Insel liegt bei Polen?=Usedom\nWas verbindet Nordsee und Ostsee?=Nord-Ostsee-Kanal\nWie heißt der Wechsel von Ebbe und Flut?=Gezeiten"),
+    L("meer", "Meere und Inseln", "Welches Meer liegt im Nordwesten Deutschlands?=Nordsee\nWelches Meer liegt im Nordosten Deutschlands?=Ostsee\nGrößte deutsche Insel=Rügen\nWelche Insel liegt in der Nordsee (Nordfriesland)?=Sylt\nWelche Ostsee-Insel liegt bei Polen?=Usedom\nWas verbindet Nordsee und Ostsee?=Nord-Ostsee-Kanal\nWie heißt der Wechsel von Ebbe und Flut?=Gezeiten"),
     CAP("eu", "Hauptstädte Westeuropa", "Hauptstadt von ", "Frankreich=Paris;Spanien=Madrid;Portugal=Lissabon;Großbritannien=London;Irland=Dublin;Belgien=Brüssel;Niederlande=Amsterdam;Luxemburg=Luxemburg;Österreich=Wien;Schweiz=Bern;Deutschland=Berlin"),
     CAP("eu", "Hauptstädte Nordeuropa", "Hauptstadt von ", "Island=Reykjavik|Reykjavík;Norwegen=Oslo;Schweden=Stockholm;Finnland=Helsinki;Dänemark=Kopenhagen"),
     CAP("eu", "Hauptstädte Südeuropa", "Hauptstadt von ", "Italien=Rom;Griechenland=Athen;Zypern=Nikosia|Lefkosia"),
@@ -42,7 +42,7 @@ window.CONTENT = {
   ],
   fill: [
     { u: "sachsen", s: "Flüsse und Berge", q: "Durch Dresden fließt die ___.", a: "Elbe", e: "" },
-    { u: "de", s: "Hauptstadt", q: "Die Hauptstadt von Deutschland heißt ___.", a: "Berlin", e: "" },
+    { u: "de", s: "Hauptstädte", q: "Die Hauptstadt von Deutschland heißt ___.", a: "Berlin", e: "" },
     { u: "meer", s: "Meere und Inseln", q: "Die größte deutsche Insel heißt ___.", a: "Rügen", e: "" },
     { u: "globus", s: "Gradnetz", q: "Der Nullmeridian verläuft durch ___.", a: "Greenwich", e: "" },
     { u: "karte", s: "Himmelsrichtungen", q: "Die Sonne geht im ___ auf.", a: "Osten", e: "" }
@@ -112,7 +112,7 @@ CONTENT.quiz.push(
   { u: "kont", s: "Ozeane", topic: "Ozeane", q: "Welcher Ozean liegt zwischen Afrika und Australien?", a: "Indischer Ozean", wrong: ["Atlantischer Ozean", "Pazifischer Ozean", "Arktischer Ozean"], e: "" }
 );
 
-/* ---------- Sachsen: Erweiterung (Version 0.2619) ---------- */
+/* ---------- Sachsen: Erweiterung (Version 0.2622) ---------- */
 (function () {
   const Q = (s, topic, q, a, wrong, e) => ({ u: "sachsen", s, topic, q, a, wrong, e: e || "" });
   const T1 = "Sachsen: Städte", T2 = "Sachsen: Flüsse und Berge", T3 = "Sachsen: Nachbarn";
@@ -199,3 +199,185 @@ CONTENT.quiz.push(
 
 /* Auszeichnungen für das Fortschritts-Diagramm (Geografie) */
 FD.cfg.awards = [[100, "Anfänger", "🌱"], [500, "Entdecker", "🧭"], [1000, "Landkarten-Held", "🗺️"], [5000, "Weltenbummler", "🌍"], [10000, "Experte", "🏆"]];
+
+/* ---------- Europa: Quizfragen und Lückentexte (Version 0.2622) ---------- */
+(function () {
+  const TL = "Europa: Länder", TF = "Europa: Flüsse", TG = "Europa: Gebirge und Meere", TH = "Europa: Hauptstädte";
+  const Q = (s, topic, q, a, wrong, e) => ({ u: "eu", s, topic, q, a, wrong, e: e || "" });
+  const LAND = "Länder Europas", FL = "Flüsse Europas", GM = "Gebirge und Meere Europas";
+  const CAPG = { fr: "Hauptstädte Westeuropa", es: "Hauptstädte Westeuropa", at: "Hauptstädte Westeuropa", ch: "Hauptstädte Westeuropa", nl: "Hauptstädte Westeuropa", be: "Hauptstädte Westeuropa", pt: "Hauptstädte Westeuropa", de: "Hauptstädte Westeuropa",
+    pl: "Hauptstädte Osteuropa", cz: "Hauptstädte Osteuropa", hu: "Hauptstädte Osteuropa", ru: "Hauptstädte Osteuropa", ua: "Hauptstädte Osteuropa", ro: "Hauptstädte Osteuropa",
+    no: "Hauptstädte Nordeuropa", se: "Hauptstädte Nordeuropa", dk: "Hauptstädte Nordeuropa", it: "Hauptstädte Südeuropa", gr: "Hauptstädte Südeuropa", hr: "Hauptstädte Südosteuropa", tr: "Hauptstädte Südosteuropa" };
+  const cap = (k, land, a, wrong) => Q(CAPG[k], TH, "Wie heißt die Hauptstadt von " + land + "?", a, wrong);
+  CONTENT.quiz.push(
+    Q(LAND, TL, "Welcher Staat hat die größte Fläche in Europa?", "Russland", ["Ukraine", "Frankreich", "Deutschland"]),
+    Q(LAND, TL, "Welcher ist der kleinste Staat Europas?", "Vatikanstadt", ["Monaco", "Luxemburg", "Malta"]),
+    Q(LAND, TL, "Welches Land grenzt NICHT an Deutschland?", "Spanien", ["Frankreich", "Polen", "Dänemark"]),
+    Q(LAND, TL, "Wie viele Nachbarländer hat Deutschland?", "9", ["7", "8", "10"], "Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien, Niederlande."),
+    Q(LAND, TL, "Welches Land liegt am weitesten im Westen des europäischen Festlands?", "Portugal", ["Spanien", "Frankreich", "Irland"]),
+    Q(LAND, TL, "Welche Länder liegen auf der Iberischen Halbinsel?", "Spanien und Portugal", ["Italien und Griechenland", "Frankreich und Spanien", "Norwegen und Schweden"]),
+    Q(LAND, TL, "Welches Land hat die Form eines Stiefels?", "Italien", ["Griechenland", "Spanien", "Kroatien"]),
+    Q(LAND, TL, "Welche beiden Länder liegen auf der Skandinavischen Halbinsel?", "Norwegen und Schweden", ["Dänemark und Finnland", "Island und Irland", "Schweden und Polen"]),
+    Q(LAND, TL, "Welche Länder heißen Baltische Staaten?", "Estland, Lettland und Litauen", ["Polen, Tschechien und Slowakei", "Dänemark, Norwegen und Schweden", "Belgien, Niederlande und Luxemburg"]),
+    Q(LAND, TL, "Welche Länder gehören zu den Benelux-Staaten?", "Belgien, Niederlande und Luxemburg", ["Belgien, Frankreich und Schweiz", "Niederlande, Dänemark und Polen", "Luxemburg, Österreich und Italien"]),
+    Q(LAND, TL, "Welches Land liegt auf einer Insel westlich von Großbritannien?", "Irland", ["Island", "Dänemark", "Norwegen"]),
+    Q(LAND, TL, "Welches Land liegt als Insel im Nordatlantik und ist für Vulkane und Geysire bekannt?", "Island", ["Irland", "Norwegen", "Finnland"]),
+    Q(LAND, TL, "Welches dieser Länder liegt in Europa und in Asien?", "Türkei", ["Polen", "Italien", "Spanien"]),
+    Q(LAND, TL, "Welches Land liegt südlich von Dänemark?", "Deutschland", ["Norwegen", "Schweden", "Polen"]),
+    Q(FL, TF, "Wie heißt der längste Fluss Europas?", "Wolga", ["Donau", "Rhein", "Elbe"]),
+    Q(FL, TF, "Durch welche Stadt fließt die Seine?", "Paris", ["London", "Rom", "Madrid"]),
+    Q(FL, TF, "Durch welche Stadt fließt die Themse?", "London", ["Paris", "Wien", "Dublin"]),
+    Q(FL, TF, "Durch welche Stadt fließt der Tiber?", "Rom", ["Madrid", "Athen", "Paris"]),
+    Q(FL, TF, "In welchem Land entspringt die Donau?", "Deutschland", ["Österreich", "Schweiz", "Rumänien"], "Sie entsteht im Schwarzwald."),
+    Q(FL, TF, "In welches Meer mündet die Donau?", "Schwarzes Meer", ["Nordsee", "Ostsee", "Mittelmeer"]),
+    Q(FL, TF, "In welches Meer mündet der Rhein?", "Nordsee", ["Ostsee", "Schwarzes Meer", "Mittelmeer"]),
+    Q(GM, TG, "Welches Gebirge trennt Frankreich und Spanien?", "Pyrenäen", ["Alpen", "Karpaten", "Ural"]),
+    Q(GM, TG, "Welches Gebirge liegt in Südeuropa zwischen Frankreich und Slowenien?", "Alpen", ["Pyrenäen", "Ural", "Karpaten"]),
+    Q(GM, TG, "Welches Gebirge bildet in Russland die Grenze zwischen Europa und Asien?", "Ural", ["Alpen", "Pyrenäen", "Karpaten"]),
+    Q(GM, TG, "Welcher Berg ist der höchste Berg der Alpen?", "Mont Blanc", ["Zugspitze", "Matterhorn", "Großglockner"]),
+    Q(GM, TG, "Wie heißt der große tätige Vulkan auf Sizilien?", "Ätna", ["Vesuv", "Stromboli", "Hekla"]),
+    Q(GM, TG, "Welcher Vulkan liegt in der Nähe von Neapel?", "Vesuv", ["Ätna", "Hekla", "Stromboli"]),
+    Q(GM, TG, "Welches Meer liegt zwischen Italien und Kroatien?", "Adriatisches Meer", ["Schwarzes Meer", "Nordsee", "Ostsee"]),
+    Q(GM, TG, "Welches Meer liegt südlich von Europa?", "Mittelmeer", ["Nordsee", "Ostsee", "Schwarzes Meer"]),
+    cap("fr", "Frankreich", "Paris", ["Lyon", "Brüssel", "Marseille"]), cap("es", "Spanien", "Madrid", ["Barcelona", "Lissabon", "Rom"]), cap("it", "Italien", "Rom", ["Mailand", "Neapel", "Athen"]),
+    cap("pl", "Polen", "Warschau", ["Krakau", "Prag", "Berlin"]), cap("at", "Österreich", "Wien", ["Salzburg", "Bern", "Budapest"]), cap("ch", "der Schweiz", "Bern", ["Zürich", "Genf", "Wien"]),
+    cap("nl", "den Niederlanden", "Amsterdam", ["Den Haag", "Brüssel", "Rotterdam"]), cap("tr", "der Türkei", "Ankara", ["Istanbul", "Athen", "Izmir"]), cap("se", "Schweden", "Stockholm", ["Göteborg", "Oslo", "Helsinki"]),
+    cap("gr", "Griechenland", "Athen", ["Thessaloniki", "Rom", "Sofia"]), cap("cz", "Tschechien", "Prag", ["Brünn", "Warschau", "Wien"]), cap("hu", "Ungarn", "Budapest", ["Wien", "Bukarest", "Prag"]),
+    cap("ru", "Russland", "Moskau", ["Sankt Petersburg", "Kiew", "Minsk"]), cap("ua", "der Ukraine", "Kiew", ["Odessa", "Moskau", "Warschau"]), cap("no", "Norwegen", "Oslo", ["Bergen", "Stockholm", "Kopenhagen"]),
+    cap("dk", "Dänemark", "Kopenhagen", ["Aarhus", "Oslo", "Stockholm"]), cap("pt", "Portugal", "Lissabon", ["Porto", "Madrid", "Barcelona"]), cap("be", "Belgien", "Brüssel", ["Antwerpen", "Amsterdam", "Paris"]),
+    cap("hr", "Kroatien", "Zagreb", ["Split", "Belgrad", "Ljubljana"]), cap("de", "Deutschland", "Berlin", ["Hamburg", "München", "Bonn"]), cap("ro", "Rumänien", "Bukarest", ["Budapest", "Sofia", "Chisinau"])
+  );
+  const F = (s, q, a) => ({ u: "eu", s, q, a, e: "" });
+  CONTENT.fill.push(
+    F(LAND, "Das Land mit der Form eines Stiefels heißt ___.", "Italien"),
+    F(LAND, "Spanien und Portugal liegen auf der ___ Halbinsel.", "Iberischen|Iberische"),
+    F(LAND, "Estland, Lettland und ___ heißen Baltische Staaten.", "Litauen"),
+    F(LAND, "Belgien, die Niederlande und ___ bilden die Benelux-Staaten.", "Luxemburg"),
+    F(LAND, "Das kleinste Land Europas ist die ___.", "Vatikanstadt|Vatikan"),
+    F(LAND, "Island liegt im ___ Ozean.", "Atlantischen|Atlantik|Atlantische"),
+    F(LAND, "Norwegen und ___ liegen auf der Skandinavischen Halbinsel.", "Schweden"),
+    F(FL, "Der längste Fluss Europas ist die ___.", "Wolga"),
+    F(FL, "Die Seine fließt durch die Hauptstadt ___.", "Paris"),
+    F(FL, "Die Themse fließt durch ___.", "London"),
+    F(FL, "Wien und Budapest liegen an der ___.", "Donau"),
+    F(FL, "Der Rhein mündet in die ___.", "Nordsee"),
+    F(GM, "Die Donau mündet in das ___ Meer.", "Schwarze|Schwarzes"),
+    F(GM, "Die Pyrenäen liegen zwischen Frankreich und ___.", "Spanien"),
+    F(GM, "Der höchste Berg der Alpen ist der ___.", "Mont Blanc|Montblanc"),
+    F(GM, "Das ___ liegt südlich von Europa.", "Mittelmeer"),
+    F(GM, "Der ___ trennt in Russland Europa und Asien.", "Ural"),
+    F("Hauptstädte Osteuropa", "Die Hauptstadt von Polen heißt ___.", "Warschau"),
+    F("Hauptstädte Westeuropa", "Die Hauptstadt von Spanien heißt ___.", "Madrid"),
+    F("Hauptstädte Westeuropa", "Die Hauptstadt von Österreich heißt ___.", "Wien")
+  );
+})();
+
+/* ---------- Ergänzungen: Kartenlesen, Deutschland, Großlandschaften, Meere, Kontinente (Version 0.2622) ---------- */
+(function () {
+  const Q = (u, s, topic, q, a, wrong, e) => ({ u, s, topic, q, a, wrong, e: e || "" });
+  const F = (u, s, q, a) => ({ u, s, q, a, e: "" });
+  const KL = "Kartenlesen", DE = "Deutschland", GL = "Großlandschaften", NO = "Nord- und Ostsee", KO = "Kontinente und Ozeane";
+  const HS = (land, a, wrong) => Q("de", "Hauptstädte", DE, "Wie heißt die Hauptstadt von " + land + "?", a, wrong);
+  CONTENT.quiz.push(
+    Q("karte", "Himmelsrichtungen", KL, "Welche Richtung liegt zwischen Norden und Westen?", "Nordwesten", ["Nordosten", "Südwesten", "Südosten"]),
+    Q("karte", "Himmelsrichtungen", KL, "Welche Himmelsrichtung liegt gegenüber von Westen?", "Osten", ["Norden", "Süden", "Südwesten"]),
+    Q("karte", "Himmelsrichtungen", KL, "Wie viele Nebenrichtungen (zum Beispiel Nordosten) gibt es?", "4", ["2", "6", "8"]),
+    Q("karte", "Himmelsrichtungen", KL, "In welcher Himmelsrichtung geht die Sonne unter?", "Westen", ["Osten", "Norden", "Süden"]),
+    Q("karte", "Himmelsrichtungen", KL, "Wie heißt das Gerät, dessen Nadel nach Norden zeigt?", "Kompass", ["Lineal", "Thermometer", "Lupe"]),
+    Q("karte", "Himmelsrichtungen", KL, "Wie nennt man den Stern, der alle Himmelsrichtungen zeigt?", "Windrose", ["Legende", "Kompassnadel", "Maßstab"]),
+    Q("karte", "Kartenzeichen", KL, "Maßstab 1:100 000 – 5 cm auf der Karte sind in Wirklichkeit …", "5 km", ["500 m", "50 km", "50 m"]),
+    Q("karte", "Kartenzeichen", KL, "Maßstab 1:50 000 – 2 cm auf der Karte sind in Wirklichkeit …", "1 km", ["2 km", "100 m", "10 km"]),
+    Q("karte", "Kartenzeichen", KL, "Maßstab 1:25 000 – 4 cm auf der Karte sind in Wirklichkeit …", "1 km", ["4 km", "100 m", "10 km"]),
+    Q("karte", "Kartenzeichen", KL, "Welcher Maßstab zeigt mehr Einzelheiten?", "1:10 000", ["1:100 000", "1:1 000 000", "1:10 000 000"], "Je kleiner die Zahl hinter dem Doppelpunkt, desto größer der Maßstab und desto genauer die Karte."),
+    Q("karte", "Kartenzeichen", KL, "Welche Farbe haben Wasserflächen auf Karten?", "Blau", ["Grün", "Braun", "Gelb"]),
+    Q("karte", "Kartenzeichen", KL, "Was verbinden Höhenlinien?", "Orte gleicher Höhe", ["Orte gleicher Größe", "Orte gleicher Temperatur", "Orte gleicher Einwohnerzahl"]),
+    Q("karte", "Kartenarten", KL, "Wie heißt eine Sammlung von Karten in einem Buch?", "Atlas", ["Legende", "Globus", "Kompass"]),
+    Q("karte", "Kartenarten", KL, "Welche Karte zeigt Länder, Grenzen und Städte?", "Politische Karte", ["Physische Karte", "Wetterkarte", "Bodenkarte"]),
+    HS("Bayern", "München", ["Nürnberg", "Augsburg", "Stuttgart"]), HS("Baden-Württemberg", "Stuttgart", ["Karlsruhe", "Freiburg", "München"]), HS("Niedersachsen", "Hannover", ["Braunschweig", "Bremen", "Hamburg"]),
+    HS("Nordrhein-Westfalen", "Düsseldorf", ["Köln", "Dortmund", "Essen"]), HS("Hessen", "Wiesbaden", ["Frankfurt am Main", "Kassel", "Darmstadt"]), HS("Rheinland-Pfalz", "Mainz", ["Koblenz", "Trier", "Kaiserslautern"]),
+    HS("Sachsen-Anhalt", "Magdeburg", ["Halle", "Dessau", "Erfurt"]), HS("Thüringen", "Erfurt", ["Jena", "Weimar", "Gera"]), HS("Mecklenburg-Vorpommern", "Schwerin", ["Rostock", "Stralsund", "Greifswald"]),
+    HS("Brandenburg", "Potsdam", ["Cottbus", "Berlin", "Frankfurt (Oder)"]), HS("dem Saarland", "Saarbrücken", ["Trier", "Mainz", "Neunkirchen"]), HS("Schleswig-Holstein", "Kiel", ["Lübeck", "Flensburg", "Hamburg"]), HS("Sachsen", "Dresden", ["Leipzig", "Chemnitz", "Zwickau"]),
+    Q("de", "Hauptstädte", DE, "Welche drei Bundesländer sind Stadtstaaten?", "Berlin, Hamburg und Bremen", ["Berlin, Hamburg und Kiel", "Bremen, Hannover und Berlin", "Hamburg, München und Bremen"]),
+    Q("de", "Hauptstädte", DE, "Welches Bundesland hat die größte Fläche?", "Bayern", ["Niedersachsen", "Baden-Württemberg", "Nordrhein-Westfalen"]),
+    Q("de", "Hauptstädte", DE, "Welches Bundesland hat die meisten Einwohner?", "Nordrhein-Westfalen", ["Bayern", "Baden-Württemberg", "Niedersachsen"]),
+    Q("de", "Hauptstädte", DE, "Welches Flächenland ist das kleinste?", "Saarland", ["Thüringen", "Schleswig-Holstein", "Sachsen-Anhalt"]),
+    Q("de", "Flüsse", DE, "Durch welche beiden Städte fließt die Elbe?", "Dresden und Hamburg", ["Köln und Bonn", "München und Passau", "Berlin und Potsdam"]),
+    Q("de", "Flüsse", DE, "In welches Meer mündet der Rhein?", "Nordsee", ["Ostsee", "Schwarzes Meer", "Mittelmeer"]),
+    Q("de", "Flüsse", DE, "Welcher Fluss fließt durch Bremen?", "Weser", ["Elbe", "Ems", "Oder"]),
+    Q("de", "Flüsse", DE, "Welcher Fluss fließt durch Berlin?", "Spree", ["Rhein", "Oder", "Elbe"]),
+    Q("de", "Flüsse", DE, "Welcher Fluss bildet eine Grenze zwischen Deutschland und Polen?", "Oder", ["Rhein", "Elbe", "Weser"]),
+    Q("de", "Gebirge und Seen", DE, "Wie heißt der höchste Berg Deutschlands?", "Zugspitze", ["Brocken", "Feldberg", "Fichtelberg"]),
+    Q("de", "Gebirge und Seen", DE, "Wie heißt der höchste Berg des Harzes?", "Brocken", ["Zugspitze", "Feldberg", "Fichtelberg"]),
+    Q("de", "Gebirge und Seen", DE, "Wie heißt der größte See, der ganz in Deutschland liegt?", "Müritz", ["Bodensee", "Chiemsee", "Starnberger See"]),
+    Q("de", "Nachbarländer", DE, "Welches Land liegt westlich von Deutschland?", "Frankreich", ["Polen", "Österreich", "Tschechien"]),
+    Q("de", "Nachbarländer", DE, "Welches Land liegt östlich von Deutschland?", "Polen", ["Frankreich", "Dänemark", "Schweiz"]),
+    Q("land", "Großlandschaften", GL, "Welche Großlandschaft liegt zwischen Donau und Alpen?", "Alpenvorland", ["Norddeutsches Tiefland", "Mittelgebirge", "Schichtstufenland"]),
+    Q("land", "Großlandschaften", GL, "Wie viele Großlandschaften werden in Deutschland unterschieden?", "5", ["3", "4", "7"]),
+    Q("land", "Großlandschaften", GL, "Zu welcher Großlandschaft gehört die Lüneburger Heide?", "Norddeutsches Tiefland", ["Mittelgebirge", "Alpenvorland", "Alpen"]),
+    Q("land", "Großlandschaften", GL, "Zu welcher Großlandschaft gehört das Erzgebirge?", "Mittelgebirge", ["Alpen", "Norddeutsches Tiefland", "Alpenvorland"]),
+    Q("land", "Großlandschaften", GL, "Zu welcher Großlandschaft gehört die Zugspitze?", "Alpen", ["Mittelgebirge", "Alpenvorland", "Schichtstufenland"]),
+    Q("land", "Großlandschaften", GL, "Zu welcher Großlandschaft gehört die Mecklenburgische Seenplatte?", "Norddeutsches Tiefland", ["Mittelgebirge", "Alpenvorland", "Schichtstufenland"]),
+    Q("land", "Großlandschaften", GL, "Zu welcher Großlandschaft gehört die Schwäbische Alb?", "Schichtstufenland", ["Norddeutsches Tiefland", "Alpen", "Alpenvorland"]),
+    Q("meer", "Meere und Inseln", NO, "Welches Meer liegt im Nordwesten Deutschlands?", "Nordsee", ["Ostsee", "Mittelmeer", "Schwarzes Meer"]),
+    Q("meer", "Meere und Inseln", NO, "Welches Meer liegt im Nordosten Deutschlands?", "Ostsee", ["Nordsee", "Mittelmeer", "Adria"]),
+    Q("meer", "Meere und Inseln", NO, "Welche Insel ist die größte deutsche Insel?", "Rügen", ["Sylt", "Fehmarn", "Usedom"]),
+    Q("meer", "Meere und Inseln", NO, "In welchem Meer liegt Sylt?", "Nordsee", ["Ostsee", "Mittelmeer", "Schwarzes Meer"]),
+    Q("meer", "Meere und Inseln", NO, "In welchem Meer liegt Rügen?", "Ostsee", ["Nordsee", "Mittelmeer", "Atlantik"]),
+    Q("meer", "Meere und Inseln", NO, "Welche Insel gehört zu den Ostfriesischen Inseln?", "Norderney", ["Sylt", "Föhr", "Rügen"]),
+    Q("meer", "Meere und Inseln", NO, "Welche Insel gehört zu den Nordfriesischen Inseln?", "Föhr", ["Borkum", "Norderney", "Rügen"]),
+    Q("meer", "Meere und Inseln", NO, "Welche Insel liegt weit draußen in der Nordsee vor der Elbmündung?", "Helgoland", ["Sylt", "Amrum", "Fehmarn"]),
+    Q("meer", "Meere und Inseln", NO, "Wie heißt der Wechsel von Ebbe und Flut?", "Gezeiten", ["Wellen", "Strömung", "Brandung"]),
+    Q("meer", "Meere und Inseln", NO, "Was verbindet Nordsee und Ostsee?", "Nord-Ostsee-Kanal", ["Rhein-Main-Donau-Kanal", "Mittellandkanal", "Elbe-Seitenkanal"]),
+    Q("kont", "Kontinente", KO, "Welcher Kontinent ist der größte?", "Asien", ["Afrika", "Europa", "Nordamerika"]),
+    Q("kont", "Kontinente", KO, "Welcher Kontinent ist der kleinste?", "Australien (Ozeanien)", ["Europa", "Antarktis", "Südamerika"]),
+    Q("kont", "Kontinente", KO, "Auf welchem Kontinent liegt Deutschland?", "Europa", ["Asien", "Afrika", "Nordamerika"]),
+    Q("kont", "Kontinente", KO, "Auf welchem Kontinent liegt Kanada?", "Nordamerika", ["Südamerika", "Europa", "Asien"]),
+    Q("kont", "Kontinente", KO, "Auf welchem Kontinent liegt Japan?", "Asien", ["Australien", "Europa", "Nordamerika"]),
+    Q("kont", "Kontinente", KO, "Auf welchem Kontinent liegt Argentinien?", "Südamerika", ["Nordamerika", "Afrika", "Europa"]),
+    Q("kont", "Kontinente", KO, "Welcher Kontinent liegt am Südpol?", "Antarktis", ["Australien", "Südamerika", "Afrika"]),
+    Q("kont", "Ozeane", KO, "Welcher Ozean ist der größte?", "Pazifischer Ozean", ["Atlantischer Ozean", "Indischer Ozean", "Arktischer Ozean"]),
+    Q("kont", "Ozeane", KO, "Welcher Ozean liegt zwischen Europa und Amerika?", "Atlantischer Ozean", ["Pazifischer Ozean", "Indischer Ozean", "Arktischer Ozean"]),
+    Q("kont", "Ozeane", KO, "Welcher Ozean liegt rund um den Nordpol?", "Arktischer Ozean", ["Indischer Ozean", "Pazifischer Ozean", "Südlicher Ozean"])
+  );
+  CONTENT.fill.push(
+    F("karte", "Himmelsrichtungen", "Zwischen Norden und Westen liegt der ___.", "Nordwesten"),
+    F("karte", "Himmelsrichtungen", "Die Sonne geht im ___ unter.", "Westen"),
+    F("karte", "Himmelsrichtungen", "Die Nadel des ___ zeigt nach Norden.", "Kompass|Kompasses"),
+    F("karte", "Himmelsrichtungen", "Der Stern mit den Himmelsrichtungen heißt ___.", "Windrose"),
+    F("karte", "Kartenzeichen", "Bei Maßstab 1:100 000 sind 2 cm auf der Karte ___ km in Wirklichkeit.", "2"),
+    F("karte", "Kartenzeichen", "Linien gleicher Höhe heißen ___.", "Höhenlinien"),
+    F("karte", "Kartenzeichen", "Blau bedeutet auf Karten meistens ___.", "Wasser|Gewässer"),
+    F("karte", "Kartenarten", "Eine Sammlung von Karten heißt ___.", "Atlas"),
+    F("karte", "Kartenarten", "Die Karte mit Gebirgen und Flüssen heißt ___ Karte.", "physische|Physische"),
+    F("de", "Hauptstädte", "Berlin, Hamburg und ___ sind Stadtstaaten.", "Bremen"),
+    F("de", "Hauptstädte", "Die Hauptstadt von Bayern heißt ___.", "München"),
+    F("de", "Hauptstädte", "Die Hauptstadt von Brandenburg heißt ___.", "Potsdam"),
+    F("de", "Hauptstädte", "Das größte Bundesland (Fläche) ist ___.", "Bayern"),
+    F("de", "Flüsse", "Die Elbe fließt durch Dresden und ___.", "Hamburg"),
+    F("de", "Flüsse", "Der Rhein mündet in die ___.", "Nordsee"),
+    F("de", "Flüsse", "Die ___ fließt durch Berlin.", "Spree"),
+    F("de", "Gebirge und Seen", "Die ___ ist der höchste Berg Deutschlands.", "Zugspitze"),
+    F("de", "Gebirge und Seen", "Der ___ ist der höchste Berg des Harzes.", "Brocken"),
+    F("de", "Gebirge und Seen", "Die ___ ist der größte See, der ganz in Deutschland liegt.", "Müritz"),
+    F("de", "Nachbarländer", "Im Norden grenzt Deutschland an ___.", "Dänemark"),
+    F("land", "Großlandschaften", "Zwischen Donau und Alpen liegt das ___.", "Alpenvorland"),
+    F("land", "Großlandschaften", "Die Zugspitze liegt in den ___.", "Alpen"),
+    F("land", "Großlandschaften", "Die Lüneburger Heide liegt im Norddeutschen ___.", "Tiefland"),
+    F("land", "Großlandschaften", "Der Harz gehört zu den ___.", "Mittelgebirgen|Mittelgebirge"),
+    F("land", "Großlandschaften", "In Deutschland unterscheidet man ___ Großlandschaften.", "5|fünf"),
+    F("meer", "Meere und Inseln", "Sylt gehört zu den ___ Inseln.", "Nordfriesischen|nordfriesischen"),
+    F("meer", "Meere und Inseln", "Norderney gehört zu den ___ Inseln.", "Ostfriesischen|ostfriesischen"),
+    F("meer", "Meere und Inseln", "Rügen, Usedom und Fehmarn liegen in der ___.", "Ostsee"),
+    F("meer", "Meere und Inseln", "Helgoland liegt in der ___.", "Nordsee"),
+    F("meer", "Meere und Inseln", "Der Nord-Ostsee-Kanal verbindet Nordsee und ___.", "Ostsee"),
+    F("meer", "Meere und Inseln", "Der Wechsel von Ebbe und Flut heißt ___.", "Gezeiten"),
+    F("kont", "Kontinente", "Es gibt ___ Kontinente.", "7|sieben"),
+    F("kont", "Kontinente", "Der größte Kontinent heißt ___.", "Asien"),
+    F("kont", "Kontinente", "Deutschland liegt auf dem Kontinent ___.", "Europa"),
+    F("kont", "Kontinente", "Am Südpol liegt der Kontinent ___.", "Antarktis"),
+    F("kont", "Kontinente", "Der kleinste Kontinent heißt ___.", "Australien|Ozeanien"),
+    F("kont", "Ozeane", "Der größte Ozean ist der ___ Ozean.", "Pazifische|Pazifischer|Pazifik"),
+    F("kont", "Ozeane", "Zwischen Europa und Amerika liegt der ___ Ozean.", "Atlantische|Atlantischer|Atlantik")
+  );
+  CONTENT.terms.push(...L("meer", "Meere und Inseln", "Insel in der Nordsee vor der Elbmündung=Helgoland\nInseln vor der Küste Niedersachsens=Ostfriesische Inseln\nInseln vor der Küste Schleswig-Holsteins in der Nordsee=Nordfriesische Inseln\nInsel in der Ostsee vor Mecklenburg-Vorpommern (größte deutsche Insel)=Rügen\nOstsee-Insel bei Schleswig-Holstein=Fehmarn"));
+})();

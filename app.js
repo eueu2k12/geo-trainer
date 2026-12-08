@@ -137,9 +137,9 @@ function mapGo(m, kind) { start(mapQs(m, kind, 10), MAPS[m].title); }
 function lernkarte(m) {
   const M = MAPS[m]; if (!M || !M.lb) return home();
   V.lkm = m; const id = V.lk && V.lk.m == m ? V.lk.id : null, on = V.lb !== false;
-  return `<h1>${esc(M.title)}</h1><p class="mu">Lernkarte: Tippe auf einen Ort, Fluss oder Berg. Mit „Namen ausblenden“ kannst du dich selbst abfragen.</p>
+  return `<h1>${esc(M.title)}</h1><p class="mu">${M.hint || "Lernkarte: Tippe auf einen Ort, Fluss oder Berg. Mit „Namen ausblenden“ kannst du dich selbst abfragen."}</p>
   <div class="card">${zoomBar(m)}${mapSvg(m, { tap: true, fn: "lkTap", hi: id, lb: on })}<div class="big" style="min-height:44px">${id ? esc(M.r[id].n) : "&nbsp;"}</div>
-  <button class="p" onclick="V.lb=!on_();render()">${on ? "Namen ausblenden" : "Namen anzeigen"}</button><a class="btn" href="#b-${M.u}">Zurück</a></div>`;
+  ${M.leg ? `<div class="leg-w">${M.leg}</div>` : ""}<button class="p" onclick="V.lb=!on_();render()">${on ? "Namen ausblenden" : "Namen anzeigen"}</button><a class="btn" href="#b-${M.u}">Zurück</a></div>`;
 }
 const on_ = () => V.lb !== false;
 function lkTap(id) { V.lk = { m: V.lkm, id }; render(); }
@@ -163,7 +163,7 @@ function render() {
   const v = location.hash.slice(1) || "home";
   const vn = v == "gl" ? "b-globus" : v.indexOf("lk-") == 0 && window.MAPS[v.slice(3)] ? "b-" + MAPS[v.slice(3)].u : v;
   $("#nav").innerHTML = NAV.map(n => `<a href="#${n[0]}" class="${n[0] == vn ? "on" : ""}">${n[1]}</a>`).join("");
-  const f = v.indexOf("b-") == 0 ? () => bereich(v.slice(2)) : v.indexOf("lk-") == 0 ? () => lernkarte(v.slice(3)) : v == "gl" ? lernglobus : ({ home, begriffe, quizwahl, luecken, test, fortschritt, fehler, einstellungen, quiz }[v] || home);
+  const f = v.indexOf("b-") == 0 ? () => bereich(v.slice(2)) : v.indexOf("lk-") == 0 ? () => lernkarte(v.slice(3)) : v == "gl" ? lernglobus : v == "ms" ? massstab : ({ home, begriffe, quizwahl, luecken, test, fortschritt, fehler, einstellungen, quiz }[v] || home);
   const zw0 = document.querySelector(".zw"), keep = zw0 && v.indexOf("lk-") == 0 ? [zw0.scrollLeft, zw0.scrollTop] : null;
   $("#app").innerHTML = f();
   if (keep) { const z1 = document.querySelector(".zw"); if (z1) { z1.scrollLeft = keep[0]; z1.scrollTop = keep[1]; } }
@@ -190,7 +190,7 @@ function bereich(u) {
   return `<h1>${esc(UNAME[u])}</h1><p class="mu">${T().length} Begriffe · ${QZ().length} Quizfragen · ${FL().length} Lückentexte</p>` +
     (th.length ? `<div class="card"><b>Was möchtest du üben?</b>${th.map(t => chk(a.includes(t), `toggleTh('${u}','${t}')`, t)).join("")}</div>` : "") +
     `<button class="p" onclick="location.hash='#begriffe'">📚 Begriffe</button><button class="p" onclick="location.hash='#quizwahl'">✅ Quiz</button><button class="p" onclick="location.hash='#luecken'">📝 Lückentexte</button><button class="p" onclick="startTest(10)">🏆 Test</button>` + (u == "de" ? `<button class="p" onclick="bundGo()">🏙️ Bundesländer und Hauptstädte</button>` : "") +
-    (u == "globus" ? `<div class="card"><b>🌐 Globus</b><br><button class="p" onclick="location.hash='#gl'">🌐 Globus erkunden</button><button class="p" onclick="glGo('tap')">Auf dem Globus antippen</button><button class="p" onclick="glGo('ask')">Markiertes benennen</button></div>` : "") +
+    (u == "karte" ? `<div class="card"><b>📏 Maßstab</b><br><button class="p" onclick="location.hash='#ms'">📏 Maßstab-Rechner</button></div>` : "") + (u == "globus" ? `<div class="card"><b>🌐 Globus</b><br><button class="p" onclick="location.hash='#gl'">🌐 Globus erkunden</button><button class="p" onclick="glGo('tap')">Auf dem Globus antippen</button><button class="p" onclick="glGo('ask')">Markiertes benennen</button></div>` : "") +
     maps().map(m => `<div class="card"><b>🗺️ ${esc(MAPS[m].title)}</b><br>${MAPS[m].lb ? `<button class="p" onclick="location.hash='#lk-${m}'">🗺️ Karte lernen</button>` : ""}<button class="p" onclick="mapGo('${m}','tap')">Auf der Karte antippen</button><button class="p" onclick="mapGo('${m}','ask')">Markiertes benennen</button></div>`).join("");
 }
 const dk = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
